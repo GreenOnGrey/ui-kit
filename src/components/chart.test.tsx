@@ -21,7 +21,7 @@ describe("Chart (FTR.NAB.MEM-0001 MEM-UK-01)", () => {
     expect(axisMax(cost, false, 3)).toBe(6);
   });
 
-  it("stacked bars, a line on the right axis, the legend and the button of the table", () => {
+  it("stacked bars, a line on the right axis, the legend and the table in the DOM", () => {
     const out = html(<Chart x={days} stacked ariaLabel="Cost" series={[...cost,
       { id: "created", label: "Records", color: 3, kind: "line", axis: "right", dashed: true, values: [100, 200, null] }]} />);
     expect(out).toContain('role="img" aria-label="Cost"');
@@ -29,6 +29,13 @@ describe("Chart (FTR.NAB.MEM-0001 MEM-UK-01)", () => {
     expect((out.match(/class="chart-bar g-c2"/g) ?? []).length).toBe(2); // a zero is not drawn
     expect(out).toContain('class="chart-line g-c3 dashed"');
     expect(out).toContain(">Collection</button>");
+    // FTR.NAB.MEM-0003 design §3.6: the table is sr-only, the visible button is gone
+    expect(out).toContain('class="chart-table sr-only"');
+    expect(out).not.toContain("Show as a table");
+  });
+
+  it("table=\"toggle\" brings the visible button back", () => {
+    const out = html(<Chart x={days} ariaLabel="Cost" series={cost} table="toggle" />);
     expect(out).toContain("Show as a table");
   });
 

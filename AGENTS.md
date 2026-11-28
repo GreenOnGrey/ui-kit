@@ -68,3 +68,9 @@ at the pinned version. Name any job you could not run in your report, with the r
   that appears only after a click (an open menu, a dialog, toasts) gets its own snapshot in `visual.spec.ts`.
 - Baselines of snapshots are updated by the `update-snapshots` workflow only.
 - No `Date.now()` or other impure calls during render (oxlint purity rules).
+
+## Commits and pull requests
+
+Every commit and every pull request is written in English. The subject of a commit starts with the feature id,
+for example `FTR.NAB.MEM-0003: hide the chart table button by default`; a change of several features names the
+primary one in the subject and the rest in the body.

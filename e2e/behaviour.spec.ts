@@ -625,8 +625,9 @@ test("MEM-UK-02 Chart: the arrows show the values of a day; the table has every 
   await expect(tip).toContainText("Collection");
   await page.keyboard.press("ArrowRight");
   await expect(tip.locator("b")).toHaveText("2");
-  await s.getByRole("button", { name: "Show as a table" }).first().click();
-  await expect(s.locator(".chart-table tbody tr")).toHaveCount(30);
+  // FTR.NAB.MEM-0003 design §3.6: the table stays in the DOM, the button is gone
+  await expect(s.getByRole("button", { name: "Show as a table" })).toHaveCount(0);
+  await expect(s.locator(".chart-table").first().locator("tbody tr")).toHaveCount(30);
   // the legend hides a series
   const key = s.getByRole("button", { name: "Compaction" }).first();
   await key.click();

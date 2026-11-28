@@ -37,12 +37,13 @@ export function axisMax(series: ChartSeries[], stacked: boolean, count: number):
 
 const plain = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
-/** A chart over time (FTR.NAB.MEM-0001 R26, R28, design §3.8): bars, stacked bars and lines in SVG, without a library.
- * The width follows the box; a hover or the arrow keys show the values of a point; the legend hides a series; a
- * button shows the same numbers as a table for a screen reader. */
-export function Chart({ x, series, stacked, height = 200, format = plain, ariaLabel, empty }: {
+/** A chart over time (FTR.NAB.MEM-0001 R26, R28, design §3.8; FTR.NAB.MEM-0003 design §3.6): bars, stacked bars and
+ * lines in SVG, without a library. The width follows the box; a hover or the arrow keys show the values of a point;
+ * the legend hides a series; the same numbers are a table for a screen reader. The table stays in the DOM and is
+ * hidden visually by default: `table="toggle"` brings back the visible «Show as a table» button. */
+export function Chart({ x, series, stacked, height = 200, format = plain, ariaLabel, empty, table: tableView = "sr-only" }: {
   x: string[]; series: ChartSeries[]; stacked?: boolean; height?: number;
-  format?: (v: number) => string; ariaLabel: string; empty?: string;
+  format?: (v: number) => string; ariaLabel: string; empty?: string; table?: "toggle" | "sr-only";
 }) {
   const t = useKitT();
   const id = useId();
@@ -152,11 +153,13 @@ export function Chart({ x, series, stacked, height = 200, format = plain, ariaLa
           </div>
         )}
       </div>
-      <button type="button" className="linkish chart-toggle" aria-expanded={table} onClick={() => setTable(!table)}>
-        {table ? t("chart.hideTable") : t("chart.showTable")}
-      </button>
-      {table && (
-        <div className="chart-table">
+      {tableView === "toggle" && (
+        <button type="button" className="linkish chart-toggle" aria-expanded={table} onClick={() => setTable(!table)}>
+          {table ? t("chart.hideTable") : t("chart.showTable")}
+        </button>
+      )}
+      {(tableView === "sr-only" || table) && (
+        <div className={`chart-table${tableView === "sr-only" ? " sr-only" : ""}`}>
           <table>
             <caption className="sr-only">{ariaLabel}</caption>
             <thead><tr><th scope="col" />{series.map((s) => <th key={s.id} scope="col">{s.label}</th>)}</tr></thead>
