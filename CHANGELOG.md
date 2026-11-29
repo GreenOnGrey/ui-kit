@@ -4,6 +4,15 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.24.0
+
+The table of a chart is always in the DOM for a screen reader, and the «Show as a table» button is gone by default
+(FTR.NAB.MEM-0003 R8, design §3.6; FTR.NAB.MEM-0001 design §3.8).
+
+- `Chart` takes `table?: "toggle" | "sr-only"`, default `sr-only`: the values stay a real table with a caption,
+  visually hidden by the kit's `sr-only`; `table="toggle"` brings back the visible button and the previous
+  behaviour. A product that wants the button asks for it.
+
 ## 1.23.0
 
 The menu of the agent: a compact row with the price, and a list that never leaves the screen (FTR.NAB.CHAT-0001
