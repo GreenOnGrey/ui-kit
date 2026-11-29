@@ -47,7 +47,9 @@
       "recognizing": "Reconociendo…",
       "recordingNow": "Grabando",
       "failed": "No se pudo reconocer el mensaje de voz",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "live": "Dictado",
+      "listening": "Hable…"
     },
     "confirm": {
       "title": "Confirme la acción",

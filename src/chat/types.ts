@@ -167,6 +167,17 @@ export interface ChatProps {
   /** The text of a recording; `null`: it failed and the product has told the user. A rejection
    * with an `Error` is shown by the kit with its message and «Retry» on the same recording. */
   onTranscribe?(recording: Blob): Promise<string | null>;
+  /** Live dictation (FTR.NAB.CHAT-0007 R1): while the microphone is on, a frame of 16 kHz mono s16le PCM
+   * every 100 ms; the product sends it to the recogniser. Without it the microphone records a file. */
+  onVoiceFrame?(frame: ArrayBuffer): void;
+  /** Opens the dictation before the microphone: false — the stream is not available (busy, no model), and
+   * the recording goes the old way (FTR.NAB.CHAT-0007 R4). */
+  onVoiceStart?(): Promise<boolean>;
+  /** The text of the dictation so far: the field shows it while the user speaks, read-only. */
+  voiceText?: string;
+  /** The dictation is over: `stop` — the user pressed stop, `limit` — the time is up, `cancel` — the user
+   * dropped it. Resolves to the final text for the field, or null when there is none. */
+  onVoiceEnd?(reason: "stop" | "limit" | "cancel"): Promise<string | null>;
 }
 
 export interface ConversationListProps {

@@ -47,7 +47,9 @@
       "recognizing": "正在识别…",
       "recordingNow": "录音中",
       "failed": "无法识别语音消息",
-      "retry": "重试"
+      "retry": "重试",
+      "live": "实时听写",
+      "listening": "请说话…"
     },
     "confirm": {
       "title": "确认操作",

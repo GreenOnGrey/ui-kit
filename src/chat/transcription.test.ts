@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { transcribe, type TranscriptionHandlers } from "./transcription";
+import { transcribe, withDictation, type TranscriptionHandlers } from "./transcription";
 
 function recorder() {
   const log: string[] = [];
@@ -41,5 +41,14 @@ describe("transcription (FTR.NAB.CHAT-0001 R20, design §3.1)", () => {
     await new Promise((ok) => setTimeout(ok, 0));
     expect(seen).toEqual([blob, blob]);
     expect(r.log.at(-1)).toBe("text:готово");
+  });
+});
+
+// FTR.NAB.CHAT-0007 qa: STR-10, STR-13.
+describe("dictation (FTR.NAB.CHAT-0007 R1, R2)", () => {
+  it("STR-10 keeps the draft and puts the dictation after it", () => {
+    expect(withDictation("", "привет")).toBe("привет");
+    expect(withDictation("черновик", "привет")).toBe("черновик привет");
+    expect(withDictation("черновик  ", "привет")).toBe("черновик привет");
   });
 });
