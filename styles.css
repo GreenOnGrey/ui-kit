@@ -2073,3 +2073,12 @@ select.inp.inherit {
 .att-sheet tbody th{position:sticky;left:0;background:var(--surface-2);color:var(--muted);font-weight:400}
 .att-sheet td.att-num{text-align:right}
 .att-sheet td.att-formula{color:var(--muted);font-style:italic}
+
+/* FTR.NAB.CHAT-0007 design §3.2: the dictation of the site shows the text of the utterance so far above the bar
+   of the recording; the point of the bar says the server hears, and it does not blink: a blink reads as a fault */
+.rec-live{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rec-live .dictation{border:1px solid var(--border-strong);border-radius:var(--r-m);padding:8px 10px;font-size:14px;line-height:20px;min-height:38px;max-height:calc(3 * 20px + 18px);overflow-y:auto;white-space:pre-wrap;background:var(--surface)}
+.rec-live .dictation .ph{color:var(--muted)}
+.rec-live .recbar{border-color:var(--border-strong);background:var(--surface-2)}
+.rec-live .recbar .dot.live{background:var(--green);animation:none}
+.rec-live .recbar .lvl i{background:var(--green)}
