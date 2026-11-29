@@ -1,3 +1,9 @@
+/** The field with a recognised text: the draft stays, the text follows it after a space
+ * (FTR.NAB.CHAT-0007 R1, design §3.2). */
+export function withDictation(draft: string, text: string): string {
+  return draft.trim() ? draft.trimEnd() + " " + text : text;
+}
+
 /** What the composer does with the outcome of a recognition. */
 export interface TranscriptionHandlers {
   busy(on: boolean): void;

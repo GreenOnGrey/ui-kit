@@ -47,7 +47,9 @@
       "recognizing": "Wird erkannt…",
       "recordingNow": "Aufnahme",
       "failed": "Die Sprachnachricht konnte nicht erkannt werden",
-      "retry": "Wiederholen"
+      "retry": "Wiederholen",
+      "live": "Diktat",
+      "listening": "Sprechen Sie…"
     },
     "confirm": {
       "title": "Aktion bestätigen",

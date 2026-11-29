@@ -6,7 +6,7 @@ import { CommandPalette, matchCommands } from "./CommandPalette";
 import { ContextMeter } from "./ContextMeter";
 import { MessageView } from "./MessageView";
 import { AttachmentPreview, type LoadAttachment, type LoadOfficePreview } from "./Attachments";
-import { transcribe } from "./transcription";
+import { transcribe, withDictation } from "./transcription";
 import type { ChatAttachment, ChatCommand, ChatProps, ChatUpload } from "./types";
 import { clock, useRecorder } from "./useRecorder";
 
@@ -44,7 +44,10 @@ export function Chat(props: ChatProps) {
   const draftSeen = useRef(props.draft?.seq);
   const caretToEnd = useRef(props.draft !== undefined);
   const maxSeconds = props.voiceMaxSeconds ?? 300;
-  const recorder = useRecorder(maxSeconds, () => void stopAndTranscribe());
+  // FTR.NAB.CHAT-0007 R1: with `onVoiceFrame` the microphone gives PCM while the user speaks, and the
+  // product shows the text as it comes; without it the recording is a file, as before
+  const live = Boolean(props.onVoiceFrame);
+  const recorder = useRecorder(maxSeconds, () => void stopAndTranscribe("limit"), props.onVoiceFrame, props.onVoiceStart);
   const { messages, busy = false } = props;
   // FTR.NAB.CHAT-0001 R1, R2: the context is reset or compacted between turns, not during one
   const answer = messages.findLast((m) => m.role === "assistant" && (m.status === "pending" || m.status === "streaming"));
@@ -258,8 +261,21 @@ export function Chat(props: ChatProps) {
   };
 
   // R20: the recognized text goes into the field; the user checks and sends it
-  async function stopAndTranscribe() {
+  async function stopAndTranscribe(why: "stop" | "limit" = "stop") {
+    if (live && recorder.mode === "pcm") {
+      // FTR.NAB.CHAT-0007 R1, R2: the frames have gone; the product has the final text of the dictation
+      await recorder.stop();
+      const final = await props.onVoiceEnd?.(why).catch(() => null) ?? null;
+      if (final) {
+        voice.current = true;
+        setText((x) => withDictation(x, final));
+        fieldRef.current?.focus();
+      }
+      return;
+    }
     const blob = await recorder.stop();
+    // the browser gave no PCM: the product closes its stream, the recording goes the old way (R4)
+    if (live) void props.onVoiceEnd?.("cancel").catch(() => undefined);
     if (!blob || !props.onTranscribe) return;
     await transcribe(blob, props.onTranscribe, {
       busy: setRecognizing,
@@ -268,16 +284,21 @@ export function Chat(props: ChatProps) {
       failed: (reason, retry) => toast({ kind: "error", title: reason ?? t("chat.voice.failed"), actions: [{ label: t("chat.voice.retry"), primary: true, onClick: retry }] }),
       text: (r) => {
         voice.current = true;
-        setText((x) => (x.trim() ? x.trimEnd() + " " + r : r));
+        setText((x) => withDictation(x, r));
         fieldRef.current?.focus();
       },
     });
   }
 
+  // FTR.NAB.CHAT-0007 R2: «Cancel» and Escape drop the dictation and leave the draft as it was
+  const cancelVoice = () => {
+    if (live) void props.onVoiceEnd?.("cancel").catch(() => undefined);
+    recorder.cancel();
+  };
   const voiceKey = (e: KeyboardEvent) => {
     if (e.key === "Escape" && recorder.recording) {
       e.preventDefault();
-      recorder.cancel();
+      cancelVoice();
     }
   };
 
@@ -358,13 +379,28 @@ export function Chat(props: ChatProps) {
                 <input ref={fileRef} type="file" multiple hidden accept={props.upload?.accept} onChange={(e) => attach(e.target.files)} />
               </>
             )}
-            {recorder.recording ? (
+            {recorder.recording && live && recorder.mode === "pcm" ? (
+              // FTR.NAB.CHAT-0007 design §3.2: the dictation shows the text of the utterance so far above
+              // the bar of the recording; the field itself waits for the stop
+              <div className="rec-live">
+                <div className="dictation" aria-live="polite" aria-label={t("chat.voice.live")}>
+                  {props.voiceText ? props.voiceText : <span className="ph">{t("chat.voice.listening")}</span>}
+                </div>
+                <div className={`recbar${left <= 15 ? " ending" : ""}`} role="status" aria-label={t("chat.voice.recordingNow")}>
+                  <span className="dot live" aria-hidden="true" />
+                  <span className="tm">{clock(recorder.seconds)} / {clock(maxSeconds)}</span>
+                  <span className="lvl" aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0.04, recorder.level)})` }} /></span>
+                  <button type="button" className="btn ghost sm" onClick={cancelVoice}>{t("cancel")}</button>
+                  <button type="button" className="btn primary sm" onKeyDown={voiceKey} onClick={() => void stopAndTranscribe("stop")}>{t("chat.voice.done")}</button>
+                </div>
+              </div>
+            ) : recorder.recording ? (
               <div className={`recbar${left <= 15 ? " ending" : ""}`} role="status" aria-label={t("chat.voice.recordingNow")}>
                 <span className="dot" aria-hidden="true" />
                 <span className="tm">{clock(recorder.seconds)} / {clock(maxSeconds)}</span>
                 <span className="lvl" aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0.04, recorder.level)})` }} /></span>
-                <button type="button" className="btn ghost sm" onClick={recorder.cancel}>{t("cancel")}</button>
-                <button type="button" className="btn primary sm" onKeyDown={voiceKey} onClick={() => void stopAndTranscribe()}>{t("chat.voice.done")}</button>
+                <button type="button" className="btn ghost sm" onClick={cancelVoice}>{t("cancel")}</button>
+                <button type="button" className="btn primary sm" onKeyDown={voiceKey} onClick={() => void stopAndTranscribe("stop")}>{t("chat.voice.done")}</button>
               </div>
             ) : (
               <div className={`field${skill ? " with-skill" : ""}${recognizing ? " recognizing" : ""}`} aria-busy={recognizing || undefined}>

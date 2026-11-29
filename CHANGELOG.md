@@ -4,6 +4,20 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.25.0
+
+The composer takes live dictation (FTR.NAB.CHAT-0007 R1, R2, R4; design §3.2): the microphone gives PCM while the
+user speaks, and the field shows the text of the utterance as it comes.
+
+- `Chat` takes optional `onVoiceStart`, `onVoiceFrame`, `voiceText` and `onVoiceEnd`. With them the microphone gives
+  16 kHz mono s16le PCM every 100 ms, the bar of the recording shows a point that says the server hears, and the
+  text of the utterance stands above the bar, read-only, until «Stop» puts it into the field. `onVoiceStart` opens
+  the stream before the sound and may refuse it — the recording then goes the old way, as a file. Without these
+  props nothing changes.
+- `useRecorder` takes a fourth argument, `onStart`, and gains the `pcm` mode through an AudioWorklet; where the
+  browser gives no 16 kHz context it falls back to `MediaRecorder`, and the caller learns the mode from `mode`.
+- New strings `chat.voice.live` and `chat.voice.listening` in five locales.
+
 ## 1.24.0
 
 The table of a chart is always in the DOM for a screen reader, and the «Show as a table» button is gone by default
