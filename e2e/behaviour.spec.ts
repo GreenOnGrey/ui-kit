@@ -24,6 +24,22 @@ test("CMP-01 the modal takes the focus, keeps it while the form is typed in, and
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
+test("CMP-15 a page dialog insets nothing: its body keeps the width of the dialog", async ({ page }) => {
+  // ui-kit 1.28.0: a dialog and a route of a product share the class `page`, whose padding insets a route by the
+  // window; the body of the dialog inherited it and narrowed to half the window on a wide monitor
+  const s = await openSection(page, "overlay");
+  await s.getByRole("button", { name: "Open a page dialog" }).click();
+  const dialog = page.getByRole("dialog");
+  const box = await dialog.boundingBox();
+  const body = await dialog.locator(".mb").boundingBox();
+  if (!box || !body) throw new Error("the dialog has no box");
+  // the body is the dialog less the padding of the dialog itself: a few dozen pixels, not the window
+  if (body.width < box.width - 8 || body.width > box.width) throw new Error(`the body is ${body.width} of ${box.width}`);
+  const vw = await page.evaluate(() => document.documentElement.clientWidth);
+  if (box.width > vw) throw new Error(`the dialog is ${box.width} wide in ${vw}`);
+  await page.keyboard.press("Escape");
+});
+
 test("CMP-02 an error toast is an alert, a toast with actions stays", async ({ page }) => {
   const s = await openSection(page, "toasts");
   await s.getByRole("button", { name: "Error", exact: true }).click();
