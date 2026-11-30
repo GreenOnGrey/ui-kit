@@ -31,6 +31,16 @@ export async function openSection(page: Page, id: string, theme: "light" | "dark
       await new Promise(requestAnimationFrame);
     });
   }
+  // A section taller than the viewport is shot in pieces from the current scroll offset; the anchor of the goto is
+  // scrolled before the sections above it have their final height, so the offset differs from run to run and the top
+  // of the section comes out blank (2026-11-30). Put its top at the top of the viewport once the layout is settled,
+  // so the picture always starts at the same place. Chromium's scrollIntoViewIfNeeded alone does nothing for an
+  // element that is partly visible — which a tall section always is.
+  await section.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
   return section;
 }
 
