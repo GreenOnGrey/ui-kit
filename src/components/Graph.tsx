@@ -265,14 +265,21 @@ export function Graph({ nodes, edges, ariaLabel, selected, onSelect, focus, dept
     const mine = worker.current;
     mine.round = round;
     let cancelled = false;
+    const onMessage = (e: MessageEvent<LayoutReply>) => { if (e.data.id === mine.round) apply(e.data.places); };
+    const onError = () => inline();
     void mine.w.then((w) => {
       if (cancelled) return;
       if (!w) return inline();
-      w.onmessage = (e: MessageEvent<LayoutReply>) => { if (e.data.id === mine.round) apply(e.data.places); };
-      w.onerror = () => inline();
+      w.addEventListener("message", onMessage);
+      w.addEventListener("error", onError);
+      // a worker takes its message and a list of transferable objects; there is no target origin outside a window
+      // oxlint-disable-next-line unicorn/require-post-message-target-origin
       w.postMessage(req);
     });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      void mine.w.then((w) => { w?.removeEventListener("message", onMessage); w?.removeEventListener("error", onError); });
+    };
   }, [lay]);
   // the worker ends with the graph; a remount (StrictMode, a fast refresh) starts a new one
   useEffect(() => () => {

@@ -26,7 +26,11 @@ export async function openSection(page: Page, id: string, theme: "light" | "dark
   for (let round = 0; round < 2; round++) {
     await page.evaluate(async () => {
       await document.fonts.ready;
-      await Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = () => r(null); }))));
+      await Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => {
+        const done = () => r(null);
+        i.addEventListener("load", done, { once: true });
+        i.addEventListener("error", done, { once: true });
+      }))));
       await new Promise(requestAnimationFrame);
       await new Promise(requestAnimationFrame);
     });
