@@ -48,7 +48,10 @@ export function App() {
   const view = params.get("view");
   if (view === "login-nabu") return <LoginDemo product="nabu" />;
   if (view === "login-hammurapi") return <LoginDemo product="hammurapi" error />;
-  if (EMBED) return <div className="sc-main" style={{ height: "100%" }}><Sections /></div>;
+  // FTR.NAB.CMN-0005 qa §1: in embed mode the document itself scrolls, not an inner box. An element taller than the
+  // viewport of a phone is captured beyond the viewport, and Chromium does that with the page's coordinates: the
+  // screenshot of a tall section of an inner scroller came out as pieces of other sections (2026-11-30).
+  if (EMBED) return <div className="sc-main sc-embed"><Sections /></div>;
   return (
     <div className="sc">
       <div className="topbar">

@@ -4,6 +4,16 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.27.0
+
+The showcase scrolls its document in embed mode, so a section taller than the viewport is shot whole
+(FTR.NAB.CMN-0005 qa §1). The look of the kit does not change; the snapshots of tall sections of the phone project do.
+
+- Embed mode (`?embed=1`, the page inside the frame of phone width) scrolls an inner box; Chromium captures an element
+  taller than the viewport with the coordinates of the page, so a tall section came out as pieces of the sections
+  below it, with a blank strip where its heading was. The document scrolls now, and `openSection` puts the top of the
+  section at the top of the viewport before the shot.
+
 ## 1.26.0
 
 A dialog nearly the width of the page (FTR.NAB.CMN-0005 R24; FTR.NAB.CMN-0003 design §3.4 of the memory of Nabu):
