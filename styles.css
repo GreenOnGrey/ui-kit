@@ -937,6 +937,18 @@ svg.dimmed .g-e.dashed.hl path:first-child {
 .modal.wide {
   width: 760px;
 }
+/* FTR.NAB.CMN-0005 R24: nearly the whole page, and the body scrolls between a fixed head and foot. A cap keeps a
+   long line readable on a wide monitor; on a laptop the dialog takes the screen less the padding of the overlay. */
+.modal.page {
+  width: min(1400px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 48px);
+}
+.modal.page .mb {
+  overflow-y: auto;
+  max-height: 80vh;
+}
 .modal header {
   padding: 18px 22px 6px;
   font-size: 18px;
