@@ -111,12 +111,12 @@ test("CMP-03 the switch changes its state and adds no scrollbar", async ({ page 
   const s = await openSection(page, "forms");
   const sw = s.getByRole("switch", { name: "Voice input" });
   await expect(sw).toHaveAttribute("aria-checked", "true");
-  // the height of the document before the click: what matters is that the switch adds none (the showcase itself may
-  // be taller than the screen — in embed mode the document scrolls, 1.27.0)
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  // the height of the section before the click: what matters is that the switch adds none. The page itself is taller
+  // than the screen in embed mode (1.27.0) and grows on its own while a big graph is laid out in a worker
+  const height = await s.evaluate((el) => el.getBoundingClientRect().height);
   await sw.click();
   await expect(sw).toHaveAttribute("aria-checked", "false");
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
+  expect(await s.evaluate((el) => el.getBoundingClientRect().height)).toBe(height);
 });
 
 test("CMP-11 the sign-in screen reports the chosen language", async ({ page }) => {
