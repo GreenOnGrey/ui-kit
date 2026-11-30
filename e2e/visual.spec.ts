@@ -80,7 +80,8 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.locator(".menu")).toHaveScreenshot(`menu-${theme}.png`);
   });
 
-  for (const [name, button] of [["modal", "Open a dialog"], ["modal-wide", "Open a wide dialog"]]) {
+  for (const [name, button] of [["modal", "Open a dialog"], ["modal-wide", "Open a wide dialog"],
+    ["modal-page", "Open a page dialog"]]) {
     test(`${name} ${theme}`, async ({ page }) => {
       const s = await openSection(page, "overlay", theme);
       await s.getByRole("button", { name: button, exact: true }).click();

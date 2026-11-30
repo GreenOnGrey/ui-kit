@@ -4,6 +4,15 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.26.0
+
+A dialog nearly the width of the page (FTR.NAB.CMN-0005 R24; FTR.NAB.CMN-0003 design §3.4 of the memory of Nabu):
+a note, a document read on its own, anything a side panel made too narrow.
+
+- `Modal` takes `page?: boolean` next to `wide`: the dialog is `min(1400px, 100vw - 48px)` wide and the screen less
+  the padding of the overlay tall, the body scrolls between a fixed head and foot. The cap keeps a long line readable
+  on a wide monitor. `wide` (760px) and every existing size stay as they are; the preview of a file does not change.
+
 ## 1.25.0
 
 The composer takes live dictation (FTR.NAB.CHAT-0007 R1, R2, R4; design §3.2): the microphone gives PCM while the

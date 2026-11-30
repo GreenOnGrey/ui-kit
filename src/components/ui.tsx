@@ -4,8 +4,10 @@ import { Icon, type IconName } from "./Icon";
 
 // ─── Modal ─────────────────────────────────────────────────────────
 
-export function Modal({ title, onClose, children, footer, wide = false }: {
-  title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean;
+/** `wide` — a dialog of 760px; `page` — nearly the whole page (FTR.NAB.CMN-0005 R24, ui-kit 1.26.0): a note, a
+ *  document read on its own, anything that a side panel made too narrow. The body scrolls, the head and the foot stay. */
+export function Modal({ title, onClose, children, footer, wide = false, page = false }: {
+  title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; page?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // The first field takes the focus once, when the dialog opens — not on every render: a product keeps the form
@@ -22,7 +24,7 @@ export function Modal({ title, onClose, children, footer, wide = false }: {
   }, [onClose]);
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`modal${wide ? " wide" : ""}`} role="dialog" aria-modal="true" ref={ref}>
+      <div className={`modal${wide ? " wide" : ""}${page ? " page" : ""}`} role="dialog" aria-modal="true" ref={ref}>
         <header>{title}</header>
         <div className="mb">{children}</div>
         {footer && <footer>{footer}</footer>}
