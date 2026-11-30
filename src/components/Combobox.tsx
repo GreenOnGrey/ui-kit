@@ -55,6 +55,8 @@ export function Combobox({ load, onSelect, placeholder, ariaLabel, groups, minCh
   const ready = query.length >= minChars;
   useEffect(() => {
     if (!ready) return;
+    // «Try again» bumps `attempt` to run this effect once more: the value means nothing else (combo.retry)
+    void attempt;
     const ctl = new AbortController();
     const timer = setTimeout(() => {
       loader.current(query, ctl.signal).then((items) => {
@@ -65,6 +67,8 @@ export function Combobox({ load, onSelect, placeholder, ariaLabel, groups, minCh
       }, () => { if (!ctl.signal.aborted) setFailed(query); });
     }, debounceMs);
     return () => { clearTimeout(timer); ctl.abort(); };
+    // `attempt` is the counter of «Try again»: it is here to run the effect once more, not for its value
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [query, ready, debounceMs, attempt]);
 
   const current = answer?.q === query ? ordered(answer.items, groups) : null;

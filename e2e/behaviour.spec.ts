@@ -684,14 +684,14 @@ test("MEM-UK-04 Graph: a large set is centred on a found node and dragged withou
 
   // the frames while a node is dragged
   await page.evaluate(() => {
-    const w = window as unknown as { frames_: number[]; stop_: boolean };
-    w.frames_ = [];
-    w.stop_ = false;
+    const w = window as unknown as { frames: number[]; stop: boolean };
+    w.frames = [];
+    w.stop = false;
     let last = performance.now();
-    const tick = (now: number) => { if (w.stop_) return; w.frames_.push(now - last); last = now; requestAnimationFrame(tick); };
+    const tick = (now: number) => { if (w.stop) return; w.frames.push(now - last); last = now; requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
     // only the frames of the drag: after the release a headless browser draws nothing and slows its frames down
-    addEventListener("pointerup", () => { w.stop_ = true; }, { once: true, capture: true });
+    addEventListener("pointerup", () => { w.stop = true; }, { once: true, capture: true });
   });
   const c = (await node.locator("circle").boundingBox())!;
   await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
@@ -704,9 +704,9 @@ test("MEM-UK-04 Graph: a large set is centred on a found node and dragged withou
   }
   await page.mouse.up();
   const frames = await page.evaluate(() => {
-    const w = window as unknown as { frames_: number[]; stop_: boolean };
-    w.stop_ = true;
-    return w.frames_.slice(1).toSorted((a, b) => a - b);
+    const w = window as unknown as { frames: number[]; stop: boolean };
+    w.stop = true;
+    return w.frames.slice(1).toSorted((a, b) => a - b);
   });
   const p95 = frames[Math.floor(frames.length * 0.95)];
   expect(p95).toBeLessThan(50);

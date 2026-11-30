@@ -98,7 +98,7 @@ export function useRecorder(maxSeconds = 300, onLimit?: () => void, onFrame?: (f
       const silence = ctx.createGain();
       silence.gain.value = 0;
       const pending: number[] = [];
-      node.port.onmessage = (ev: MessageEvent<Float32Array>) => {
+      const onBlock = (ev: MessageEvent<Float32Array>) => {
         const block = ev.data;
         let peak = 0;
         for (const v of block) {
@@ -117,12 +117,13 @@ export function useRecorder(maxSeconds = 300, onLimit?: () => void, onFrame?: (f
           frame.current?.(out.buffer);
         }
       };
+      node.port.addEventListener("message", onBlock);
       ctx.createMediaStreamSource(media).connect(node);
       node.connect(silence).connect(ctx.destination);
       audio.current = ctx;
       stream.current = media;
       pcmStop.current = async () => {
-        node.port.onmessage = null;
+        node.port.removeEventListener("message", onBlock);
         try {
           node.disconnect();
           silence.disconnect();
