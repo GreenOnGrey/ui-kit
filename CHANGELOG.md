@@ -4,6 +4,15 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.28.0
+
+A page dialog keeps the width of the page, not the inset of a page of a product (FTR.NAB.CMN-0005 R24):
+on a wide monitor its body was narrowed to half the window, with wide empty fields both sides.
+
+- The dialog and a route of a product share the class `page`; the rule of a route insets it by the width of the
+  window, and the body of the dialog inherited that padding. The dialog resets the padding and scrolls in its body
+  alone. The class names do not change.
+
 ## 1.27.0
 
 The showcase scrolls its document in embed mode, so a section taller than the viewport is shot whole
