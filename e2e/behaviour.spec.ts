@@ -78,6 +78,21 @@ test("CMP-05 the menu closes by Escape and by a click outside", async ({ page })
   await expect(page.locator(".menu")).toHaveCount(0);
 });
 
+test("CMP-13b a select near the bottom of the window opens upward inside it", async ({ page }) => {
+  const s = await openSection(page, "forms");
+  const button = s.getByRole("button", { name: "Time zone" });
+  await button.evaluate((el) => el.scrollIntoView({ block: "end" }));
+  await button.click();
+  const list = s.getByRole("listbox", { name: "Time zone" });
+  await expect(list).toBeVisible();
+  const box = await list.boundingBox();
+  const height = await page.evaluate(() => window.innerHeight);
+  expect(box).not.toBeNull();
+  expect(box!.height).toBeGreaterThan(100);
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(height);
+});
+
 test("CMP-13 a select opens by the keyboard, the arrows move, Enter chooses, Escape and a click outside close", async ({ page }) => {
   const s = await openSection(page, "forms");
   const button = s.getByRole("button", { name: "Run" });

@@ -4,6 +4,13 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.28.1
+
+A select near the bottom of the window opens upward inside it (FTR.NAB.CMN-0005 qa CMP-13): the rule of
+`.select-list` sets `top`, and the placement for opening upward set only `bottom`, so `top` won and the list
+landed below the viewport as a 10 px strip. The placement clears the opposite side, and the list is inside the
+window both ways. The look and the class names do not change.
+
 ## 1.28.0
 
 A page dialog keeps the width of the page, not the inset of a page of a product (FTR.NAB.CMN-0005 R24):
