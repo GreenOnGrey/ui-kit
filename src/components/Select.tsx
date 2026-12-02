@@ -29,8 +29,10 @@ export function Select<V extends string>({ value, options, onChange, label, smal
     const below = window.innerHeight - r.bottom - 8;
     const above = r.top - 8;
     const up = below < 200 && above > below;
+    // the opposite side is cleared: the rule of .select-list has top, and it would win over a bottom alone
     setPlace({ position: "fixed", left: r.left, minWidth: r.width, maxHeight: Math.min(280, Math.max(up ? above : below, 120)),
-      ...(up ? { bottom: window.innerHeight - r.top + 4 } : { top: r.bottom + 4 }) });
+      top: up ? "auto" : r.bottom + 4,
+      bottom: up ? window.innerHeight - r.top + 4 : "auto" });
   }, []);
   useEffect(() => {
     if (!open) return;
