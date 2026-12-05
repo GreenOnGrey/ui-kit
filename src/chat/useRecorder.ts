@@ -14,6 +14,31 @@ const PCM_WORKLET = `class PcmTap extends AudioWorkletProcessor {
 }
 registerProcessor("pcm-tap", PcmTap);`;
 
+/** Starts the port used with addEventListener and turns its blocks into 100 ms PCM frames. */
+export function startPcmPort(port: MessagePort, onFrame: (frame: ArrayBuffer) => void, onLevel: (level: number) => void): () => void {
+  const pending: number[] = [];
+  const onBlock = (ev: MessageEvent<Float32Array>) => {
+    let peak = 0;
+    for (const v of ev.data) {
+      pending.push(v);
+      peak = Math.max(peak, Math.abs(v));
+    }
+    onLevel(Math.min(1, peak));
+    while (pending.length >= PCM_FRAME) {
+      const out = new Int16Array(PCM_FRAME);
+      for (let i = 0; i < PCM_FRAME; i += 1) {
+        const v = Math.max(-1, Math.min(1, pending[i]));
+        out[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+      }
+      pending.splice(0, PCM_FRAME);
+      onFrame(out.buffer);
+    }
+  };
+  port.addEventListener("message", onBlock);
+  port.start();
+  return () => port.removeEventListener("message", onBlock);
+}
+
 /** Recording with MediaRecorder (FTR.NAB.CHAT-0001 R20) or, with `onFrame`, with the PCM of the
  * dictation (FTR.NAB.CHAT-0007 R1): started and stopped by the user, stopped by itself at
  * `maxSeconds`; the level of the voice is sampled for the bar of the recording. */
@@ -97,33 +122,13 @@ export function useRecorder(maxSeconds = 300, onLimit?: () => void, onFrame?: (f
       const node = new AudioWorkletNode(ctx, "pcm-tap");
       const silence = ctx.createGain();
       silence.gain.value = 0;
-      const pending: number[] = [];
-      const onBlock = (ev: MessageEvent<Float32Array>) => {
-        const block = ev.data;
-        let peak = 0;
-        for (const v of block) {
-          pending.push(v);
-          peak = Math.max(peak, Math.abs(v));
-        }
-        setLevel(Math.min(1, peak));
-        // 100 ms of sound is one frame of the stream: s16le, mono (tech §4)
-        while (pending.length >= PCM_FRAME) {
-          const out = new Int16Array(PCM_FRAME);
-          for (let i = 0; i < PCM_FRAME; i += 1) {
-            const v = Math.max(-1, Math.min(1, pending[i]));
-            out[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
-          }
-          pending.splice(0, PCM_FRAME);
-          frame.current?.(out.buffer);
-        }
-      };
-      node.port.addEventListener("message", onBlock);
+      const stopPort = startPcmPort(node.port, (out) => frame.current?.(out), setLevel);
       ctx.createMediaStreamSource(media).connect(node);
       node.connect(silence).connect(ctx.destination);
       audio.current = ctx;
       stream.current = media;
       pcmStop.current = async () => {
-        node.port.removeEventListener("message", onBlock);
+        stopPort();
         try {
           node.disconnect();
           silence.disconnect();
