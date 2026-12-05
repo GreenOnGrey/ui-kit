@@ -2076,18 +2076,19 @@ select.inp.inherit {
 .att-htmlbox{width:100%;height:70vh;overflow:hidden;border:1px solid var(--border);border-radius:var(--r-m);background:#fff}
 .att-html{display:block;border:0;transform-origin:0 0;background:#fff}
 /* a page or a PDF is seen better wider than the modal of the kit */
-.modal.wide:has(.att-view.html),.modal.wide:has(.att-view.pdf),.modal.wide:has(.att-view.office-doc){width:1100px}
-.att-table{max-height:70vh;overflow:auto}
-.att-table table{border-collapse:collapse;font-family:var(--mono);font-size:12px}
-.att-table th,.att-table td{border:1px solid var(--border);padding:5px 8px;text-align:left;white-space:nowrap}
-.att-table th{background:var(--surface-2);font-weight:600;position:sticky;top:0}
+.modal.wide:has(.att-view.html),.modal.wide:has(.att-view.pdf),.modal.wide:has(.att-view.office-doc),.modal.wide:has(.att-view.office-sheet){width:1100px}
+.att-view.table,.att-view.office-sheet{width:100%;min-width:0;max-width:100%;overflow:hidden}
+.att-table{width:100%;max-width:100%;max-height:70vh;overflow:auto;background:#fff;color:#25232d;border:1px solid #d8d5df;border-radius:var(--r-m)}
+.att-table table{min-width:100%;border-collapse:separate;border-spacing:0;font-family:var(--mono);font-size:12px;background:#fff}
+.att-table th,.att-table td{border:1px solid #d8d5df;padding:5px 8px;text-align:left;white-space:nowrap;background:#fff;color:#25232d}
+.att-table th{background:#f1f0f5;font-weight:600;position:sticky;top:0;z-index:1}
 .att-more{margin-top:8px;font-size:12px;color:var(--muted)}
 .att-text{max-height:70vh;overflow:auto;margin:0;font-family:var(--mono);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 /* Documents and spreadsheets (FTR.NAB.CHAT-0003 design §3.2–3.3) */
-.att-office{display:flex;flex-direction:column;gap:8px;min-width:0}
+.att-office{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0;max-width:100%;overflow:hidden}
 .att-converted{font-size:12px;color:var(--muted)}
 .att-wait{flex-direction:column;justify-content:center;min-height:200px;text-align:center}
-.att-sheet tbody th{position:sticky;left:0;background:var(--surface-2);color:var(--muted);font-weight:400}
+.att-sheet tbody th{position:sticky;left:0;background:#f1f0f5;color:#625e6e;font-weight:400;z-index:1}
 .att-sheet td.att-num{text-align:right}
 .att-sheet td.att-formula{color:var(--muted);font-style:italic}
 
