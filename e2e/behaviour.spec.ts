@@ -328,22 +328,33 @@ test.describe("chat", () => {
     await expect(frame).toBeVisible();
   });
 
-  test("FTR.NAB.CHAT-0001 ATT-19 the preview of wide text and a table stays within the screen; they scroll inside", async ({ page }, info) => {
-    test.skip(info.project.name !== "phone", "the width of a phone");
-    const s = await openSection(page, "chat");
-    const chat = demo(s, "files");
-    for (const file of ["build.log", "metrics.csv"]) {
-      await chat.getByRole("button", { name: `Open ${file}` }).click();
-      const dialog = page.getByRole("dialog");
-      await expect(dialog.getByText(file)).toBeVisible();
-      const box = await dialog.boundingBox();
-      const width = page.viewportSize()?.width ?? 0;
-      expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
-      // the content scrolls inside the modal: the table of 500 rows, the log wrapped within its width
-      const inner = dialog.locator(file.endsWith(".csv") ? ".att-table" : ".att-text");
-      expect(await inner.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 || el.scrollHeight > el.clientHeight)).toBe(true);
-      if (file.endsWith(".csv")) expect(await inner.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
-      await page.keyboard.press("Escape");
+  test("FTR.NAB.CHAT-0001 ATT-19, FTR.NAB.CHAT-0003 PRV-17 previews stay within the screen; tables are opaque and scroll inside", async ({ page }, info) => {
+    const phone = info.project.name === "phone";
+    if (phone) await page.setViewportSize({ width: 375, height: 844 });
+    for (const theme of ["light", "dark"] as const) {
+      const s = await openSection(page, "chat", theme);
+      const chat = demo(s, "files");
+      for (const file of ["build.log", "metrics.csv", "budget.xlsx"]) {
+        await chat.getByRole("button", { name: `Open ${file}` }).click();
+        const dialog = page.getByRole("dialog");
+        await expect(dialog.getByText(file)).toBeVisible();
+        const box = await dialog.boundingBox();
+        const width = page.viewportSize()?.width ?? 0;
+        expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
+        const table = !file.endsWith(".log");
+        const inner = dialog.locator(table ? ".att-table" : ".att-text");
+        await expect(inner).toBeVisible();
+        if (!table) expect(await inner.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 || el.scrollHeight > el.clientHeight)).toBe(true);
+        if (table) {
+          await expect(inner.locator("td").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
+          const innerBox = await inner.boundingBox();
+          expect(innerBox && box && innerBox.x >= box.x && innerBox.x + innerBox.width <= box.x + box.width, JSON.stringify({ file, innerBox, box })).toBe(true);
+          if (phone) expect(await inner.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+          if (!phone && file.endsWith(".xlsx")) expect(box?.width).toBeGreaterThanOrEqual(1000);
+        }
+        if (phone && file.endsWith(".csv")) expect(await inner.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+        await page.keyboard.press("Escape");
+      }
     }
   });
 

@@ -201,8 +201,8 @@ trailer<</Root 1 0 R>>
 async function loadDemoFile(a: { id: string }): Promise<Blob> {
   if (a.id === "report") return new Blob([MINI_PDF], { type: "application/pdf" });
   if (a.id === "metrics") {
-    const rows = Array.from({ length: 620 }, (_, i) => `2026-10-${String((i % 28) + 1).padStart(2, "0")},${1200 + i},${(i % 9) / 10}`);
-    return new Blob([["date,requests,errors", ...rows].join("\n")], { type: "text/csv" });
+    const rows = Array.from({ length: 620 }, (_, i) => `2026-10-${String((i % 28) + 1).padStart(2, "0")},${1200 + i},${(i % 9) / 10},api-gateway,europe-west,accepted`);
+    return new Blob([["date,requests,errors,service,region,status", ...rows].join("\n")], { type: "text/csv" });
   }
   if (a.id === "log") {
     // a long line without spaces: the preview wraps it within the screen

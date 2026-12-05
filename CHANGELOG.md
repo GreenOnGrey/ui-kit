@@ -4,6 +4,15 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.29.0
+
+Live dictation starts the `MessagePort` of its audio worklet, so a port listened to with `addEventListener` delivers
+PCM frames to the recognizer (FTR.NAB.CHAT-0007 R1). The listener is still removed when recording stops.
+
+CSV, TSV and Office sheets have an opaque paper background in both themes. Wide spreadsheets use the wide dialog,
+and both axes scroll inside the table rather than moving the dialog or page (FTR.NAB.CHAT-0001 R34;
+FTR.NAB.CHAT-0003 R14).
+
 ## 1.28.1
 
 A select near the bottom of the window opens upward inside it (FTR.NAB.CMN-0005 qa CMP-13): the rule of
