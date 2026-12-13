@@ -11,7 +11,7 @@ import pkg from "../package.json";
 import { ChatDemo } from "./ChatDemo";
 import { Example, Section } from "./Example";
 import { FeatureGraph, LargeGraph, PeopleGraph, RowGraph } from "./GraphDemo";
-import { Charts, ComboDemo, EmptyChart, FailingCombo } from "./DataDemo";
+import { Charts, ComboDemo, EmptyChart, FailingCombo, FileTreeDemo } from "./DataDemo";
 import { LNG } from "./i18n";
 import { SECTIONS } from "./sections";
 
@@ -359,6 +359,10 @@ function Sections() {
       <Section id="combobox" lead="A field with suggestions from the product: they come after a pause in typing, grouped, with the match in bold. The arrows, Enter and Escape; a second Escape clears the field. Case and «ё» do not matter.">
         <Example label="People and topics" source={<ComboDemo />}><ComboDemo /></Example>
         <Example label="A source that fails" source={<FailingCombo />}><FailingCombo /></Example>
+      </Section>
+
+      <Section id="file-tree" lead="Files and folders of a level loaded when its folder opens. The nested level is shifted to the right; sizes are bytes, kilobytes, megabytes or gigabytes; a read-only row ends with a lock. The actions of a row come from the product.">
+        <Example label="The output of tools; the folder t and the context open on a click" source={<FileTreeDemo />}><FileTreeDemo /></Example>
       </Section>
     </>
   );

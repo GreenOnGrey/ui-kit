@@ -1,5 +1,7 @@
 {
   "loading": "Loading…",
+  "loadFailed": "Failed to load",
+  "retry": "Retry",
   "cancel": "Cancel",
   "create": "Create",
   "close": "Close",

@@ -4,6 +4,13 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.30.0
+
+The file tree (`FileTree`) — the rows of a level loaded when its folder opens (FTR.NAB.CMN-0005 R28):
+a nested level is shifted to the right, a size is worded in bytes, kilobytes, megabytes or gigabytes,
+a read-only row ends with a lock, and the actions of a row come from the product. The showcase has
+the new section.
+
 ## 1.29.0
 
 Live dictation starts the `MessagePort` of its audio worklet, so a port listened to with `addEventListener` delivers
