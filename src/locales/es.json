@@ -1,5 +1,7 @@
 {
   "loading": "Cargando…",
+  "loadFailed": "No se pudo cargar",
+  "retry": "Reintentar",
   "cancel": "Cancelar",
   "create": "Crear",
   "close": "Cerrar",

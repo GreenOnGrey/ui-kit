@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Chart, Combobox, type ChartSeries, type ComboItem } from "../src";
+import { Chart, Combobox, FileTree, Icon, IconButton, type ChartSeries, type ComboItem, type FileTreeItem } from "../src";
 
 // Invented numbers of a month, as the usage of the memory of Nabu shows them (FTR.NAB.MEM-0001 R26), made by a
 // fixed rule so every run draws the same chart.
@@ -55,3 +55,37 @@ export const FailingCombo = () => (
     <Combobox load={fail} onSelect={() => {}} placeholder="A source that fails" ariaLabel="A source that fails" />
   </div>
 );
+
+// ─── File tree (FTR.NAB.CMN-0005 R28) ─────────────────────────────
+// The output of tools in the space of Nabu: a folder loaded when it opens, the nested level shifted to the right,
+// the sizes in bytes, kilobytes, megabytes and gigabytes, and the lock of a delivered context.
+const TREE: Record<string, FileTreeItem[]> = {
+  "": [
+    { path: "t", name: "t", isDir: true, size: 59648, files: 4, modifiedAt: "2026-10-27T10:19:00" },
+    { path: "a.md", name: "a.md", isDir: false, size: 181, modifiedAt: "2026-10-27T10:19:00" },
+    { path: "a.pptx", name: "a.pptx", isDir: false, size: 29696, modifiedAt: "2026-10-27T10:19:00" },
+    { path: "b.md", name: "b.md", isDir: false, size: 147, modifiedAt: "2026-10-27T10:19:00" },
+    { path: "deck-raw.pdf", name: "deck-raw.pdf", isDir: false, size: 236851, modifiedAt: "2026-10-27T10:19:00" },
+    { path: "deck.pdf", name: "deck.pdf", isDir: false, size: 488858, modifiedAt: "2026-10-27T10:19:00" },
+    { path: "hi11-11.png", name: "hi11-11.png", isDir: false, size: 129946, modifiedAt: "2026-11-02T16:23:00" },
+    { path: "recording.mp4", name: "recording.mp4", isDir: false, size: 5662310, modifiedAt: "2026-11-02T16:25:00" },
+    { path: ".context/gitlab", name: ".context/gitlab", isDir: true, size: 131557909, files: 134, modifiedAt: "2026-10-27T10:19:00", readOnly: true },
+  ],
+  t: [
+    { path: "t/test.md", name: "test.md", isDir: false, size: 181, modifiedAt: "2026-10-27T10:19:00" },
+    { path: "t/report.pdf", name: "report.pdf", isDir: false, size: 29696, modifiedAt: "2026-10-27T10:19:00" },
+  ],
+  ".context/gitlab": [
+    { path: ".context/gitlab/SKILL.md", name: "SKILL.md", isDir: false, size: 4210, modifiedAt: "2026-10-27T10:19:00", readOnly: true },
+    { path: ".context/gitlab/references", name: "references", isDir: true, size: 131553699, files: 133, modifiedAt: "2026-10-27T10:19:00", readOnly: true },
+  ],
+};
+const loadTree = (path: string) => Promise.resolve(TREE[path] ?? []);
+
+const treeActions = (item: FileTreeItem) =>
+  item.isDir ? null : <IconButton label={`Download ${item.name}`}><Icon name="download" size={15} /></IconButton>;
+
+/** A tree of files: folders open on a click, the actions come from the product. */
+export function FileTreeDemo() {
+  return <FileTree load={loadTree} empty="No files" error={() => "The list is unavailable"} reloadKey={0} actions={treeActions} />;
+}
