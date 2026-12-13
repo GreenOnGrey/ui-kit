@@ -4,6 +4,15 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.30.1
+
+Nothing changes for a product: the package is the one of 1.30.0. The release of 1.30.0 did not
+pass its snapshots, so it was not published.
+
+- The baselines of the chat and of the large graph are the stable ones again: the run that made the
+  baselines of the file tree also replaced five shots that differ between runs by a few pixels
+  (FTR.NAB.CMN-0005 qa, decision 12), and the release could not reproduce them.
+
 ## 1.30.0
 
 The file tree (`FileTree`) — the rows of a level loaded when its folder opens (FTR.NAB.CMN-0005 R28):
