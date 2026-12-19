@@ -4,6 +4,15 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.31.0
+
+The side panel (`SidePanel`, FTR.NAB.CMN-0005 R29): a record opens in a panel that slides in from the right edge
+over the page, with a fixed head and foot and a scrolling body.
+
+- `SidePanel` takes `title`, optional `subtitle`, `label`, `children`, optional `footer`, `onClose` and `wide`.
+  Escape, a click on the backdrop and the close button call `onClose`; the first field or the panel itself takes
+  the focus once when it opens; on a phone the panel takes the whole width. The showcase has the new example.
+
 ## 1.30.1
 
 Nothing changes for a product: the package is the one of 1.30.0. The release of 1.30.0 did not

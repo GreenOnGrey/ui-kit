@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import {
-  Avatar, Button, Empty, GitHubIcon, Icon, IconButton, Loading, Markdown, Menu, Modal, Select, Switch, Tabs, TopBar, useToast,
+  Avatar, Button, Empty, GitHubIcon, Icon, IconButton, Loading, Markdown, Menu, Modal, Select, SidePanel, Switch, Tabs, TopBar, useToast,
   type LinkComponent,
 } from "../src";
 import { ICON_NAMES } from "../src/components/Icon";
@@ -202,6 +202,7 @@ function Sections() {
       <Section id="overlay" lead="A menu closes on Escape and on a click outside. A modal puts the focus into its first field when it opens and leaves it to the field the user types in.">
         <Example label="Menu" source={<div className="menu" role="dialog" aria-label="Profile">{profileSections}</div>}><MenuDemo /></Example>
         <Example label="Modal: plain, wide and page" source={<Modal title="New topic" onClose={noop} footer={modalFooter(noop)}>{modalBody}</Modal>}><ModalDemo /></Example>
+        <Example label="Side panel: a record opens at the right edge" source={<SidePanel title="Release 1.4" subtitle="A record of the list" onClose={noop} footer={modalFooter(noop)}>{modalBody}</SidePanel>}><SidePanelDemo /></Example>
       </Section>
 
       <Section id="toasts" lead="Without actions it goes after 6 seconds; with actions it stays until a choice.">
@@ -497,6 +498,24 @@ function ModalDemo() {
         </Modal>
       )}
     </div>
+  );
+}
+
+function SidePanelDemo() {
+  const [open, setOpen] = useState(false);
+  const [topic, setTopic] = useState("");
+  const close = () => { setOpen(false); setTopic(""); };
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open a side panel</Button>
+      {open && (
+        <SidePanel title="Release 1.4" subtitle="A record of the list" label="Release 1.4" onClose={close} footer={modalFooter(close)}>
+          <div className="field"><label htmlFor="sp1">Topic</label><input id="sp1" className="inp" value={topic} onChange={(e) => setTopic(e.target.value)} />
+            <div className="hint">A topic has a history of its own.</div></div>
+          <div className="field"><label htmlFor="sp2">Description</label><input id="sp2" className="inp" /></div>
+        </SidePanel>
+      )}
+    </>
   );
 }
 

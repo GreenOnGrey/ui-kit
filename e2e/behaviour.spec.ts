@@ -40,6 +40,19 @@ test("CMP-15 a page dialog insets nothing: its body keeps the width of the dialo
   await page.keyboard.press("Escape");
 });
 
+test("CMP-16 a side panel takes the focus, closes by Escape and by the backdrop", async ({ page }) => {
+  const s = await openSection(page, "overlay");
+  await s.getByRole("button", { name: "Open a side panel" }).click();
+  const dialog = page.getByRole("dialog", { name: "Release 1.4" });
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  await expect(dialog.getByLabel("Topic")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await s.getByRole("button", { name: "Open a side panel" }).click();
+  await page.locator(".sidepanel-backdrop").click({ position: { x: 5, y: 5 } });
+  await expect(dialog).toHaveCount(0);
+});
+
 test("CMP-02 an error toast is an alert, a toast with actions stays", async ({ page }) => {
   const s = await openSection(page, "toasts");
   await s.getByRole("button", { name: "Error", exact: true }).click();

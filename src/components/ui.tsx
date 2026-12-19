@@ -33,6 +33,50 @@ export function Modal({ title, onClose, children, footer, wide = false, page = f
   );
 }
 
+// ─── Side panel ────────────────────────────────────────────────────
+
+/** A panel that slides in from the right edge over the page, with a fixed head and foot and a scrolling body
+ *  (FTR.NAB.CMN-0005 R29): the record of a list is read and changed here without leaving the list. The head
+ *  keeps its title, subtitle and close button; a product puts its actions in `footer`. Escape, the backdrop
+ *  and the close button call `onClose`. `wide` is for panels with tabs or tables; on a phone it takes the
+ *  whole width. The first field takes the focus once when the panel opens, as in `Modal`. */
+export function SidePanel({ title, subtitle, label, onClose, children, footer, wide = false, closeLabel }: {
+  title: ReactNode; subtitle?: ReactNode; label?: string; onClose: () => void; children: ReactNode; footer?: ReactNode;
+  wide?: boolean; closeLabel?: string;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const t = useKitT();
+  // The first field or the panel itself takes the focus once, when the panel opens.
+  useEffect(() => {
+    const target = ref.current?.querySelector<HTMLElement>("input, textarea, select, button.primary") ?? ref.current;
+    target?.focus();
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <>
+      <div className="sidepanel-backdrop" onClick={onClose} />
+      <aside className={`sidepanel${wide ? " wide" : ""}`} role="dialog" aria-modal="true"
+        aria-label={label ?? (typeof title === "string" ? title : undefined)} tabIndex={-1} ref={ref}>
+        <div className="sidepanel-hd">
+          <div className="sidepanel-title">
+            <b>{title}</b>
+            {subtitle && <div className="small muted">{subtitle}</div>}
+          </div>
+          <button type="button" className="iconbtn" onClick={onClose} aria-label={closeLabel ?? t("close")} title={closeLabel ?? t("close")}>
+            <Icon name="x" size={16} />
+          </button>
+        </div>
+        <div className="sidepanel-bd">{children}</div>
+        {footer && <div className="sidepanel-ft">{footer}</div>}
+      </aside>
+    </>
+  );
+}
+
 // ─── Toasts ────────────────────────────────────────────────────────
 
 export interface ToastSpec {
