@@ -64,6 +64,7 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
     const palette = spec?.palette?.length ? spec.palette : PALETTE;
     if (type === "pie") {
       chart.setOption({
+        animation: false,
         tooltip: { trigger: "item" },
         legend: { bottom: 0 },
         series: [{ type: "pie", radius: ["38%", "68%"], label: { fontFamily: "Onest" }, data: labels.map((name, i) => ({ name, value: series[0]?.values?.[i] ?? 0 })), itemStyle: { color: (p: { dataIndex: number }) => palette[p.dataIndex % palette.length] } }],
@@ -94,6 +95,7 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
         cum = next;
       });
       chart.setOption({
+        animation: false,
         tooltip: { trigger: "axis", formatter: (ps: { dataIndex: number }[]) => {
           const i = ps[0]?.dataIndex ?? 0;
           const isTotal = typeof data.total === "number" && i === deltas.length - 1;
@@ -110,6 +112,7 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
       });
     } else if (type === "candlestick") {
       chart.setOption({
+        animation: false,
         tooltip: { trigger: "axis" },
         legend: { bottom: 0, type: "scroll" },
         grid: { left: 56, right: 24, top: 20, bottom: 48 },
@@ -125,6 +128,7 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
     } else {
       const kind = type === "scatter" ? "scatter" : type === "line" || type === "area" ? "line" : "bar";
       const option: echarts.EChartsOption = {
+        animation: false,
         color: palette,
         tooltip: { trigger: "axis" },
         legend: { bottom: 0, type: "scroll" },
