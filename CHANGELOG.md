@@ -6,7 +6,7 @@ in a major.
 
 ## 1.33.0
 
-Two more dataviz types (FTR.NAB.DSH-0002 R17): `candlestick` (Japanese candlesticks, OHLC) and `factor_analysis` (factor loadings heatmap of variables × factors).
+Two more dataviz types (FTR.NAB.DSH-0002 R17): `candlestick` (Japanese candlesticks, OHLC) and `waterfall` (waterfall / factor contribution chart: positive factors in green, negative in red, optional total bar).
 
 ## 1.32.0
 

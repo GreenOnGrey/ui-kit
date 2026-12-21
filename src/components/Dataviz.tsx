@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import * as echarts from "echarts";
 
 /** FTR.NAB.DSH-0002 R17: unified dataviz chart spec shared by dashboards, chat cards and statistics. */
-export type DatavizType = "bar" | "stacked_bar" | "line" | "area" | "pie" | "scatter" | "kpi" | "candlestick" | "factor_analysis";
+export type DatavizType = "bar" | "stacked_bar" | "line" | "area" | "pie" | "scatter" | "kpi" | "candlestick" | "waterfall";
 
 export interface CandlestickPoint {
   open: number;
@@ -27,10 +27,9 @@ export interface DatavizData {
   series?: DatavizSeries[];
   value?: string | number;
   delta?: string;
-  /** Factor analysis: variables (rows), factors (columns) and loadings matrix. */
-  variables?: string[];
-  factors?: string[];
-  loadings?: number[][];
+  /** Waterfall: optional total label/value appended after the deltas. */
+  totalLabel?: string;
+  total?: number;
 }
 
 export interface DatavizSpec {
@@ -55,8 +54,7 @@ const PALETTE = ["#6D4AFF", "#12A876", "#C8333F", "#B87400", "#3AA0D8", "#8A5CF6
 /** Interactive ECharts chart; follows the container width and the product theme tokens. */
 export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty }: DatavizChartProps) {
   const box = useRef<HTMLDivElement>(null);
-  const hasData = !!data && ((data.labels?.length ?? 0) > 0 || (data.series?.length ?? 0) > 0 || data.value !== undefined ||
-    (data.loadings?.length ?? 0) > 0);
+  const hasData = !!data && ((data.labels?.length ?? 0) > 0 || (data.series?.length ?? 0) > 0 || data.value !== undefined);
   useEffect(() => {
     const el = box.current;
     if (!el || !data || !hasData || type === "kpi") return;
@@ -70,22 +68,45 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
         legend: { bottom: 0 },
         series: [{ type: "pie", radius: ["38%", "68%"], label: { fontFamily: "Onest" }, data: labels.map((name, i) => ({ name, value: series[0]?.values?.[i] ?? 0 })), itemStyle: { color: (p: { dataIndex: number }) => palette[p.dataIndex % palette.length] } }],
       });
-    } else if (type === "factor_analysis") {
-      const vars = data.variables ?? [];
-      const factors = data.factors ?? [];
-      const loadings = data.loadings ?? [];
-      const vals = loadings.flat().filter((v) => typeof v === "number");
-      const maxAbs = Math.max(0.01, ...vals.map((v) => Math.abs(v)));
-      const heat: [number, number, number][] = [];
-      loadings.forEach((row, vi) => row.forEach((val, fi) => heat.push([fi, vi, val])));
+    } else if (type === "waterfall") {
+      const raw = (series[0]?.values ?? []).map((v) => (typeof v === "number" ? v : 0));
+      const labels2 = [...labels];
+      const deltas = [...raw];
+      if (typeof data.total === "number") {
+        labels2.push(data.totalLabel ?? "Total");
+        deltas.push(0);
+      }
+      let cum = 0;
+      const base: { value: number; itemStyle: { color: string } }[] = [];
+      const bars: { value: number; itemStyle: { color: string } }[] = [];
+      deltas.forEach((v, i) => {
+        if (typeof data.total === "number" && i === deltas.length - 1) {
+          base.push({ value: 0, itemStyle: { color: "transparent" } });
+          bars.push({ value: data.total, itemStyle: { color: palette[0] } });
+          cum = data.total;
+          return;
+        }
+        const next = cum + v;
+        const b = Math.min(cum, next);
+        const h = Math.abs(v);
+        base.push({ value: b, itemStyle: { color: "transparent" } });
+        bars.push({ value: h, itemStyle: { color: v >= 0 ? "#12A876" : "#C8333F" } });
+        cum = next;
+      });
       chart.setOption({
-        tooltip: { position: "top", formatter: (p: { value: [number, number, number] }) => `${vars[p.value[1]] ?? ""} × ${factors[p.value[0]] ?? ""}: ${p.value[2]}` },
-        grid: { left: 120, right: 24, top: 20, bottom: 64 },
-        xAxis: { type: "category", data: factors, splitArea: { show: true } },
-        yAxis: { type: "category", data: vars, splitArea: { show: true } },
-        visualMap: { min: -maxAbs, max: maxAbs, calculable: true, orient: "horizontal", left: "center", bottom: 0,
-          inRange: { color: ["#3AA0D8", "#F6F5FA", "#C8333F"] } },
-        series: [{ type: "heatmap", data: heat, label: { show: true, formatter: (p: { value: [number, number, number] }) => p.value[2].toFixed(2) } }],
+        tooltip: { trigger: "axis", formatter: (ps: { dataIndex: number }[]) => {
+          const i = ps[0]?.dataIndex ?? 0;
+          const isTotal = typeof data.total === "number" && i === deltas.length - 1;
+          const val = isTotal ? data.total : deltas[i];
+          return `${labels2[i] ?? ""}: ${val}`;
+        } },
+        grid: { left: 56, right: 24, top: 20, bottom: 48 },
+        xAxis: { type: "category", data: labels2 },
+        yAxis: { type: "value" },
+        series: [
+          { name: "base", type: "bar", stack: "wf", silent: true, data: base, barMaxWidth: 46 },
+          { name: series[0]?.name ?? "Change", type: "bar", stack: "wf", data: bars, barMaxWidth: 46 },
+        ],
       });
     } else if (type === "candlestick") {
       chart.setOption({

@@ -357,7 +357,7 @@ function Sections() {
         <Example label="No data" source={<EmptyChart />}><EmptyChart /></Example>
       </Section>
 
-      <Section id="dataviz" lead="The dataviz charts of the kit on ECharts: bars, stacked bars, lines, area, pie, scatter, KPI, Japanese candlesticks and the factor analysis heatmap. A hover shows values; the legend hides a series; the same numbers are readable by a screen reader.">
+      <Section id="dataviz" lead="The dataviz charts of the kit on ECharts: bars, stacked bars, lines, area, pie, scatter, KPI, Japanese candlesticks and the waterfall (factor contribution) chart. A hover shows values; the legend hides a series; the same numbers are readable by a screen reader.">
         <Example label="All chart types" source={<DatavizDemo />}><DatavizDemo /></Example>
       </Section>
 
