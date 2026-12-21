@@ -4,6 +4,10 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.32.0
+
+The unified dataviz library (FTR.NAB.DSH-0002 R17): `DatavizChart` on ECharts (`bar`, `stacked_bar`, `line`, `area`, `pie`, `scatter`, `kpi`), `KpiCard` and `DashboardGrid` with 12 columns, drag and resize. The existing `Chart` stays compatible.
+
 ## 1.31.0
 
 The side panel (`SidePanel`, FTR.NAB.CMN-0005 R29): a record opens in a panel that slides in from the right edge
