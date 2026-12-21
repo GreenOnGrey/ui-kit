@@ -2,12 +2,22 @@ import { useEffect, useRef, type ReactNode } from "react";
 import * as echarts from "echarts";
 
 /** FTR.NAB.DSH-0002 R17: unified dataviz chart spec shared by dashboards, chat cards and statistics. */
-export type DatavizType = "bar" | "stacked_bar" | "line" | "area" | "pie" | "scatter" | "kpi";
+export type DatavizType = "bar" | "stacked_bar" | "line" | "area" | "pie" | "scatter" | "kpi" | "candlestick" | "waterfall";
+
+export interface CandlestickPoint {
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+}
+
+export type DatavizPoint = [number, number];
 
 export interface DatavizSeries {
   id?: string;
   name?: string;
-  values?: (number | null)[];
+  values?: (number | null)[] | DatavizPoint[];
+  candles?: CandlestickPoint[];
   color?: string;
   axis?: "left" | "right";
 }
@@ -17,6 +27,9 @@ export interface DatavizData {
   series?: DatavizSeries[];
   value?: string | number;
   delta?: string;
+  /** Waterfall: optional total label/value appended after the deltas. */
+  totalLabel?: string;
+  total?: number;
 }
 
 export interface DatavizSpec {
@@ -54,6 +67,60 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
         tooltip: { trigger: "item" },
         legend: { bottom: 0 },
         series: [{ type: "pie", radius: ["38%", "68%"], label: { fontFamily: "Onest" }, data: labels.map((name, i) => ({ name, value: series[0]?.values?.[i] ?? 0 })), itemStyle: { color: (p: { dataIndex: number }) => palette[p.dataIndex % palette.length] } }],
+      });
+    } else if (type === "waterfall") {
+      const raw = (series[0]?.values ?? []).map((v) => (typeof v === "number" ? v : 0));
+      const labels2 = [...labels];
+      const deltas = [...raw];
+      if (typeof data.total === "number") {
+        labels2.push(data.totalLabel ?? "Total");
+        deltas.push(0);
+      }
+      let cum = 0;
+      const base: { value: number; itemStyle: { color: string } }[] = [];
+      const bars: { value: number; itemStyle: { color: string } }[] = [];
+      deltas.forEach((v, i) => {
+        if (typeof data.total === "number" && i === deltas.length - 1) {
+          base.push({ value: 0, itemStyle: { color: "transparent" } });
+          bars.push({ value: data.total, itemStyle: { color: palette[0] } });
+          cum = data.total;
+          return;
+        }
+        const next = cum + v;
+        const b = Math.min(cum, next);
+        const h = Math.abs(v);
+        base.push({ value: b, itemStyle: { color: "transparent" } });
+        bars.push({ value: h, itemStyle: { color: v >= 0 ? "#12A876" : "#C8333F" } });
+        cum = next;
+      });
+      chart.setOption({
+        tooltip: { trigger: "axis", formatter: (ps: { dataIndex: number }[]) => {
+          const i = ps[0]?.dataIndex ?? 0;
+          const isTotal = typeof data.total === "number" && i === deltas.length - 1;
+          const val = isTotal ? data.total : deltas[i];
+          return `${labels2[i] ?? ""}: ${val}`;
+        } },
+        grid: { left: 56, right: 24, top: 20, bottom: 48 },
+        xAxis: { type: "category", data: labels2 },
+        yAxis: { type: "value" },
+        series: [
+          { name: "base", type: "bar", stack: "wf", silent: true, data: base, barMaxWidth: 46 },
+          { name: series[0]?.name ?? "Change", type: "bar", stack: "wf", data: bars, barMaxWidth: 46 },
+        ],
+      });
+    } else if (type === "candlestick") {
+      chart.setOption({
+        tooltip: { trigger: "axis" },
+        legend: { bottom: 0, type: "scroll" },
+        grid: { left: 56, right: 24, top: 20, bottom: 48 },
+        xAxis: { type: "category", data: labels },
+        yAxis: { type: "value", scale: true },
+        series: series.map((s) => ({
+          name: s.name ?? "OHLC",
+          type: "candlestick",
+          data: (s.candles ?? []).map((c) => [c.open, c.close, c.low, c.high]),
+          itemStyle: { color: "#12A876", color0: "#C8333F", borderColor: "#12A876", borderColor0: "#C8333F" },
+        })),
       });
     } else {
       const kind = type === "scatter" ? "scatter" : type === "line" || type === "area" ? "line" : "bar";

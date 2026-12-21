@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Chart, Combobox, FileTree, Icon, IconButton, type ChartSeries, type ComboItem, type FileTreeItem } from "../src";
+import { Chart, Combobox, DatavizChart, FileTree, Icon, IconButton, KpiCard, type ChartSeries, type ComboItem, type FileTreeItem } from "../src";
 
 // Invented numbers of a month, as the usage of the memory of Nabu shows them (FTR.NAB.MEM-0001 R26), made by a
 // fixed rule so every run draws the same chart.
@@ -88,4 +88,43 @@ const treeActions = (item: FileTreeItem) =>
 /** A tree of files: folders open on a click, the actions come from the product. */
 export function FileTreeDemo() {
   return <FileTree load={loadTree} empty="No files" error={() => "The list is unavailable"} reloadKey={0} actions={treeActions} />;
+}
+
+// ─── Dataviz (FTR.NAB.DSH-0002 R17) ────────────────────────────────
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+const CANDLES = [
+  { open: 112, high: 121, low: 108, close: 118 },
+  { open: 118, high: 126, low: 115, close: 122 },
+  { open: 122, high: 125, low: 112, close: 114 },
+  { open: 114, high: 119, low: 109, close: 117 },
+  { open: 117, high: 129, low: 116, close: 126 },
+  { open: 126, high: 131, low: 119, close: 121 },
+];
+const WATERFALL_LABELS = ["Base", "Volume", "Price", "Mix", "Costs"];
+const WATERFALL_VALUES = [100, 24, -18, 12, -9];
+const SAMPLE_SERIES = [
+  { name: "Plan", values: [48, 56, 61, 70, 74, 82] },
+  { name: "Fact", values: [45, 58, 66, 68, 79, 86] },
+];
+const PIE_SERIES = [{ name: "Share", values: [47, 28, 16, 9] }];
+const SCATTER_SERIES = [{ name: "Points", values: [[1, 2], [2, 3], [3, 5], [4, 4], [5, 7]] as [number, number][] }];
+const CANDLE_SERIES = [{ name: "MOEX", candles: CANDLES }];
+
+/** All dataviz chart types of the kit in one section. */
+export function DatavizDemo() {
+  const cell = { border: "1px solid var(--border)", borderRadius: 10, padding: 12, background: "var(--surface)" } as const;
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
+      <div style={cell}><div className="small muted">bar</div><DatavizChart type="bar" data={{ labels: MONTHS, series: SAMPLE_SERIES }} ariaLabel="Bar chart" height={160} /></div>
+      <div style={cell}><div className="small muted">stacked_bar</div><DatavizChart type="stacked_bar" data={{ labels: MONTHS, series: SAMPLE_SERIES }} ariaLabel="Stacked bar chart" height={160} /></div>
+      <div style={cell}><div className="small muted">line</div><DatavizChart type="line" data={{ labels: MONTHS, series: SAMPLE_SERIES }} ariaLabel="Line chart" height={160} /></div>
+      <div style={cell}><div className="small muted">area</div><DatavizChart type="area" data={{ labels: MONTHS, series: SAMPLE_SERIES }} ariaLabel="Area chart" height={160} /></div>
+      <div style={cell}><div className="small muted">pie</div><DatavizChart type="pie" data={{ labels: ["Direct", "Partner", "Online", "Other"], series: PIE_SERIES }} ariaLabel="Pie chart" height={160} /></div>
+      <div style={cell}><div className="small muted">scatter</div><DatavizChart type="scatter" data={{ series: SCATTER_SERIES }} ariaLabel="Scatter chart" height={160} /></div>
+      <div style={cell}><div className="small muted">kpi</div><KpiCard value="12,7 млн ₽" delta="+3,1 %" label="Revenue KPI" /></div>
+      <div style={cell}><div className="small muted">candlestick</div><DatavizChart type="candlestick" data={{ labels: MONTHS, series: CANDLE_SERIES }} ariaLabel="Candlestick chart" height={160} /></div>
+      <div style={cell}><div className="small muted">waterfall</div><DatavizChart type="waterfall" data={{ labels: WATERFALL_LABELS, series: [{ name: "Contribution", values: WATERFALL_VALUES }], totalLabel: "Total", total: 109 }} ariaLabel="Waterfall chart" height={200} /></div>
+      <div style={cell}><div className="small muted">No data</div><DatavizChart type="pie" data={null} ariaLabel="Empty pie" empty="No data" height={160} /></div>
+    </div>
+  );
 }

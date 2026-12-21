@@ -11,6 +11,10 @@ describe("dataviz", () => {
     const empty = renderToStaticMarkup(<DatavizChart type="bar" ariaLabel="Sales" empty="No data" />);
     expect(empty).toContain("No data");
   });
+  it("renders empty states for candlestick and factor analysis", () => {
+    expect(renderToStaticMarkup(<DatavizChart type="candlestick" ariaLabel="Prices" empty="No candles" />)).toContain("No candles");
+    expect(renderToStaticMarkup(<DatavizChart type="waterfall" ariaLabel="Factors" empty="No waterfall" />)).toContain("No waterfall");
+  });
   it("renders a 12-column grid", () => {
     const html = renderToStaticMarkup(<DashboardGrid items={[{ id: "a", x: 0, y: 0, w: 6, h: 4 }]} onChange={() => {}}>{(it) => <span>{it.id}</span>}</DashboardGrid>);
     expect(html).toContain("dz-grid");
