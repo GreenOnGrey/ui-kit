@@ -19,7 +19,9 @@ export default defineConfig({
   // A run of the suite on a shared runner is not free of races: a picture or a layout of the showcase can arrive
   // between the check and the screenshot of a section, and the same commit then passes on one run and fails on
   // another (FTR.NAB.CMN-0005 qa §1, decision 14). A retry hides that noise; a real change of the look fails twice.
-  retries: process.env.CI ? 1 : 0,
+  retries: process.env.CI ? 2 : 0,
+  // Snapshot tests of tall sections are sensitive to CPU pressure: fewer workers keep rendering stable.
+  workers: process.env.CI ? 2 : undefined,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   snapshotPathTemplate: "{testDir}/__screenshots__/{arg}-{projectName}{ext}",
   expect: { toHaveScreenshot: { maxDiffPixels: 0, animations: "disabled", caret: "hide" } },

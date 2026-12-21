@@ -45,6 +45,15 @@ export async function openSection(page: Page, id: string, theme: "light" | "dark
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
   });
+  // Wait until the section geometry stops changing: late layout (async charts, lists, fonts
+  // fallbacks) otherwise moves a few pixels between the check and the screenshot of a tall section.
+  let prev = await section.boundingBox();
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(40);
+    const next = await section.boundingBox();
+    if (prev && next && prev.x === next.x && prev.y === next.y && prev.width === next.width && prev.height === next.height) break;
+    prev = next;
+  }
   return section;
 }
 
