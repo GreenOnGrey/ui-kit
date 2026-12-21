@@ -11,7 +11,7 @@ import pkg from "../package.json";
 import { ChatDemo } from "./ChatDemo";
 import { Example, Section } from "./Example";
 import { FeatureGraph, LargeGraph, PeopleGraph, RowGraph } from "./GraphDemo";
-import { Charts, ComboDemo, EmptyChart, FailingCombo, FileTreeDemo } from "./DataDemo";
+import { Charts, ComboDemo, DatavizDemo, EmptyChart, FailingCombo, FileTreeDemo } from "./DataDemo";
 import { LNG } from "./i18n";
 import { SECTIONS } from "./sections";
 
@@ -355,6 +355,10 @@ function Sections() {
       <Section id="chart" lead="Bars, stacked bars and lines over the days of a month, in SVG. A hover or the arrow keys show the values of a day; the legend hides a series; a line can take the right axis. The same numbers as a table, for a screen reader.">
         <Example label="Cost; messages and records" source={<Charts />}><Charts /></Example>
         <Example label="No data" source={<EmptyChart />}><EmptyChart /></Example>
+      </Section>
+
+      <Section id="dataviz" lead="The dataviz charts of the kit on ECharts: bars, stacked bars, lines, area, pie, scatter, KPI, Japanese candlesticks and the factor analysis heatmap. A hover shows values; the legend hides a series; the same numbers are readable by a screen reader.">
+        <Example label="All chart types" source={<DatavizDemo />}><DatavizDemo /></Example>
       </Section>
 
       <Section id="combobox" lead="A field with suggestions from the product: they come after a pause in typing, grouped, with the match in bold. The arrows, Enter and Escape; a second Escape clears the field. Case and «ё» do not matter.">

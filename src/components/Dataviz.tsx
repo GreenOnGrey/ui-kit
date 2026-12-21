@@ -11,10 +11,12 @@ export interface CandlestickPoint {
   close: number;
 }
 
+export type DatavizPoint = [number, number];
+
 export interface DatavizSeries {
   id?: string;
   name?: string;
-  values?: (number | null)[];
+  values?: (number | null)[] | DatavizPoint[];
   candles?: CandlestickPoint[];
   color?: string;
   axis?: "left" | "right";
