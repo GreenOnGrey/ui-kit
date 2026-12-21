@@ -2,12 +2,20 @@ import { useEffect, useRef, type ReactNode } from "react";
 import * as echarts from "echarts";
 
 /** FTR.NAB.DSH-0002 R17: unified dataviz chart spec shared by dashboards, chat cards and statistics. */
-export type DatavizType = "bar" | "stacked_bar" | "line" | "area" | "pie" | "scatter" | "kpi";
+export type DatavizType = "bar" | "stacked_bar" | "line" | "area" | "pie" | "scatter" | "kpi" | "candlestick" | "factor_analysis";
+
+export interface CandlestickPoint {
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+}
 
 export interface DatavizSeries {
   id?: string;
   name?: string;
   values?: (number | null)[];
+  candles?: CandlestickPoint[];
   color?: string;
   axis?: "left" | "right";
 }
@@ -17,6 +25,10 @@ export interface DatavizData {
   series?: DatavizSeries[];
   value?: string | number;
   delta?: string;
+  /** Factor analysis: variables (rows), factors (columns) and loadings matrix. */
+  variables?: string[];
+  factors?: string[];
+  loadings?: number[][];
 }
 
 export interface DatavizSpec {
@@ -41,7 +53,8 @@ const PALETTE = ["#6D4AFF", "#12A876", "#C8333F", "#B87400", "#3AA0D8", "#8A5CF6
 /** Interactive ECharts chart; follows the container width and the product theme tokens. */
 export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty }: DatavizChartProps) {
   const box = useRef<HTMLDivElement>(null);
-  const hasData = !!data && ((data.labels?.length ?? 0) > 0 || (data.series?.length ?? 0) > 0 || data.value !== undefined);
+  const hasData = !!data && ((data.labels?.length ?? 0) > 0 || (data.series?.length ?? 0) > 0 || data.value !== undefined ||
+    (data.loadings?.length ?? 0) > 0);
   useEffect(() => {
     const el = box.current;
     if (!el || !data || !hasData || type === "kpi") return;
@@ -54,6 +67,37 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
         tooltip: { trigger: "item" },
         legend: { bottom: 0 },
         series: [{ type: "pie", radius: ["38%", "68%"], label: { fontFamily: "Onest" }, data: labels.map((name, i) => ({ name, value: series[0]?.values?.[i] ?? 0 })), itemStyle: { color: (p: { dataIndex: number }) => palette[p.dataIndex % palette.length] } }],
+      });
+    } else if (type === "factor_analysis") {
+      const vars = data.variables ?? [];
+      const factors = data.factors ?? [];
+      const loadings = data.loadings ?? [];
+      const vals = loadings.flat().filter((v) => typeof v === "number");
+      const maxAbs = Math.max(0.01, ...vals.map((v) => Math.abs(v)));
+      const heat: [number, number, number][] = [];
+      loadings.forEach((row, vi) => row.forEach((val, fi) => heat.push([fi, vi, val])));
+      chart.setOption({
+        tooltip: { position: "top", formatter: (p: { value: [number, number, number] }) => `${vars[p.value[1]] ?? ""} × ${factors[p.value[0]] ?? ""}: ${p.value[2]}` },
+        grid: { left: 120, right: 24, top: 20, bottom: 64 },
+        xAxis: { type: "category", data: factors, splitArea: { show: true } },
+        yAxis: { type: "category", data: vars, splitArea: { show: true } },
+        visualMap: { min: -maxAbs, max: maxAbs, calculable: true, orient: "horizontal", left: "center", bottom: 0,
+          inRange: { color: ["#3AA0D8", "#F6F5FA", "#C8333F"] } },
+        series: [{ type: "heatmap", data: heat, label: { show: true, formatter: (p: { value: [number, number, number] }) => p.value[2].toFixed(2) } }],
+      });
+    } else if (type === "candlestick") {
+      chart.setOption({
+        tooltip: { trigger: "axis" },
+        legend: { bottom: 0, type: "scroll" },
+        grid: { left: 56, right: 24, top: 20, bottom: 48 },
+        xAxis: { type: "category", data: labels },
+        yAxis: { type: "value", scale: true },
+        series: series.map((s) => ({
+          name: s.name ?? "OHLC",
+          type: "candlestick",
+          data: (s.candles ?? []).map((c) => [c.open, c.close, c.low, c.high]),
+          itemStyle: { color: "#12A876", color0: "#C8333F", borderColor: "#12A876", borderColor0: "#C8333F" },
+        })),
       });
     } else {
       const kind = type === "scatter" ? "scatter" : type === "line" || type === "area" ? "line" : "bar";
