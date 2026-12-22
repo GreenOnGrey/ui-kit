@@ -71,9 +71,18 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
     if (type === "pie") {
       chart.setOption({
         animation,
-        tooltip: { trigger: "item" },
-        legend: { bottom: 0 },
-        series: [{ type: "pie", radius: ["38%", "68%"], label: { fontFamily: "Onest" }, data: labels.map((name, i) => ({ name, value: series[0]?.values?.[i] ?? 0 })), itemStyle: { color: (p: { dataIndex: number }) => palette[p.dataIndex % palette.length] } }],
+        tooltip: { trigger: "item", formatter: "{b}: {c} ({d}%)" },
+        legend: { bottom: 0, left: "center", itemWidth: 10, itemHeight: 10, itemGap: 12, textStyle: { fontSize: 12 } },
+        series: [{
+          type: "pie",
+          radius: ["36%", "58%"],
+          center: ["50%", "42%"],
+          avoidLabelOverlap: true,
+          label: { show: false },
+          labelLine: { show: false },
+          data: labels.map((name, i) => ({ name, value: series[0]?.values?.[i] ?? 0 })),
+          itemStyle: { color: (p: { dataIndex: number }) => palette[p.dataIndex % palette.length] },
+        }],
       });
     } else if (type === "waterfall") {
       const raw = (series[0]?.values ?? []).map((v) => (typeof v === "number" ? v : 0));
