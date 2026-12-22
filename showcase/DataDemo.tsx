@@ -117,8 +117,10 @@ export function DatavizDemo() {
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
       <div style={cell}><div className="small muted">bar</div><DatavizChart type="bar" data={{ labels: MONTHS, series: SAMPLE_SERIES }} ariaLabel="Bar chart" height={160} /></div>
       <div style={cell}><div className="small muted">stacked_bar</div><DatavizChart type="stacked_bar" data={{ labels: MONTHS, series: SAMPLE_SERIES }} ariaLabel="Stacked bar chart" height={160} /></div>
+      <div style={cell}><div className="small muted">percent_stacked_bar</div><DatavizChart type="percent_stacked_bar" data={{ labels: MONTHS, series: SAMPLE_SERIES }} ariaLabel="100% stacked bar chart" height={160} /></div>
       <div style={cell}><div className="small muted">line</div><DatavizChart type="line" data={{ labels: MONTHS, series: SAMPLE_SERIES }} ariaLabel="Line chart" height={160} /></div>
       <div style={cell}><div className="small muted">area</div><DatavizChart type="area" data={{ labels: MONTHS, series: SAMPLE_SERIES }} ariaLabel="Area chart" height={160} /></div>
+      <div style={cell}><div className="small muted">stacked_area</div><DatavizChart type="stacked_area" data={{ labels: MONTHS, series: SAMPLE_SERIES }} ariaLabel="Stacked area chart" height={160} /></div>
       <div style={cell}><div className="small muted">pie</div><DatavizChart type="pie" data={{ labels: ["Direct", "Partner", "Online", "Other"], series: PIE_SERIES }} ariaLabel="Pie chart" height={160} /></div>
       <div style={cell}><div className="small muted">scatter</div><DatavizChart type="scatter" data={{ series: SCATTER_SERIES }} ariaLabel="Scatter chart" height={160} /></div>
       <div style={cell}><div className="small muted">kpi</div><KpiCard value="12,7 млн ₽" delta="+3,1 %" label="Revenue KPI" /></div>

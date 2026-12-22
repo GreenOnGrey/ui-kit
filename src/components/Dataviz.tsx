@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import * as echarts from "echarts";
 
 /** FTR.NAB.DSH-0002 R17: unified dataviz chart spec shared by dashboards, chat cards and statistics. */
-export type DatavizType = "bar" | "stacked_bar" | "line" | "area" | "pie" | "scatter" | "kpi" | "candlestick" | "waterfall";
+export type DatavizType = "bar" | "stacked_bar" | "percent_stacked_bar" | "line" | "area" | "stacked_area" | "pie" | "scatter" | "kpi" | "candlestick" | "waterfall";
 
 export interface CandlestickPoint {
   open: number;
@@ -141,22 +141,33 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
         })),
       });
     } else {
-      const kind = type === "scatter" ? "scatter" : type === "line" || type === "area" ? "line" : "bar";
+      const kind = type === "scatter" ? "scatter" : type === "line" || type === "area" || type === "stacked_area" ? "line" : "bar";
+      const percent = type === "percent_stacked_bar";
+      const value = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, v) : 0);
+      const totals = labels.map((_, idx) => series.reduce((sum, s) => sum + value(s.values?.[idx]), 0));
+      const seriesData = (s: DatavizSeries) => percent
+        ? labels.map((_, idx) => {
+            const total = totals[idx] ?? 0;
+            return total > 0 ? +((value(s.values?.[idx]) / total) * 100).toFixed(2) : 0;
+          })
+        : (s.values ?? []);
       const option: echarts.EChartsOption = {
         animation,
         color: palette,
-        tooltip: { trigger: "axis" },
+        tooltip: { trigger: "axis", ...(percent ? { valueFormatter: (v: unknown) => `${Number(v).toFixed(1)}%` } : {}) },
         legend: { bottom: 0, type: "scroll" },
         grid: { left: 48, right: 24, top: 20, bottom: 48 },
         xAxis: type === "scatter" ? { type: "value", name: spec?.xAxis ?? "" } : { type: "category", data: labels },
-        yAxis: { type: "value", name: spec?.yAxis ?? "" },
+        yAxis: percent
+          ? { type: "value", name: spec?.yAxis ?? "", min: 0, max: 100, interval: 25, axisLabel: { formatter: "{value}%" } }
+          : { type: "value", name: spec?.yAxis ?? "" },
         series: series.map((s, i) => ({
           name: s.name ?? `Series ${i + 1}`,
           type: kind,
-          data: s.values ?? [],
+          data: seriesData(s),
           smooth: kind === "line",
-          stack: type === "stacked_bar" ? "total" : undefined,
-          areaStyle: type === "area" ? { opacity: 0.25 } : undefined,
+          stack: type === "stacked_bar" || type === "stacked_area" || percent ? "total" : undefined,
+          areaStyle: type === "area" || type === "stacked_area" ? { opacity: 0.25 } : undefined,
           symbolSize: type === "scatter" ? 10 : undefined,
           itemStyle: { color: s.color ?? palette[i % palette.length] },
           lineStyle: { width: 3, color: s.color ?? palette[i % palette.length] },
