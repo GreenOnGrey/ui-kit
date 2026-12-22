@@ -4,6 +4,10 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.38.0
+
+The `gear` icon is a cogwheel instead of rays around a circle (FTR.NAB.CMN-0005 design §2).
+
 ## 1.37.0
 
 The dataviz charts take the colour tokens of the active theme for their axes, legend, grid lines and tooltip
