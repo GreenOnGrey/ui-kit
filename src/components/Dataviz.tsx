@@ -45,6 +45,8 @@ export interface DatavizChartProps {
   data?: DatavizData | null;
   spec?: DatavizSpec;
   height?: number;
+  /** Fill the height of the parent instead of a fixed pixel height. */
+  fill?: boolean;
   ariaLabel: string;
   empty?: ReactNode;
 }
@@ -74,7 +76,7 @@ function chartTheme(el: HTMLElement) {
 const finiteShareValue = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, v) : 0);
 
 /** Interactive ECharts chart; follows the container width and the product theme tokens. */
-export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty }: DatavizChartProps) {
+export function DatavizChart({ type, data, spec, height = 220, fill, ariaLabel, empty }: DatavizChartProps) {
   const box = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<ReturnType<typeof chartTheme> | null>(null);
   const hasData = !!data && ((data.labels?.length ?? 0) > 0 || (data.series?.length ?? 0) > 0 || data.value !== undefined);
@@ -235,16 +237,16 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
     return () => { ro?.disconnect(); chart.dispose(); };
   }, [type, data, spec, hasData, theme]);
   if (type === "kpi") {
-    return <KpiCard value={data?.value ?? "—"} delta={data?.delta} label={ariaLabel} height={height} />;
+    return <KpiCard value={data?.value ?? "—"} delta={data?.delta} label={ariaLabel} height={fill ? undefined : height} fill={fill} />;
   }
-  if (!hasData) return <div className="dz-empty" style={{ height }}>{empty ?? "—"}</div>;
-  return <div ref={box} className="dz-chart" style={{ height }} role="img" aria-label={ariaLabel} />;
+  if (!hasData) return <div className={`dz-empty${fill ? " dz-fill" : ""}`} style={fill ? undefined : { height }}>{empty ?? "—"}</div>;
+  return <div ref={box} className={`dz-chart${fill ? " dz-fill" : ""}`} style={fill ? undefined : { height }} role="img" aria-label={ariaLabel} />;
 }
 
 /** KPI card of a dashboard (FTR.NAB.DSH-0002 R17). */
-export function KpiCard({ value, delta, label, height }: { value: string | number; delta?: string; label: string; height?: number }) {
+export function KpiCard({ value, delta, label, height, fill }: { value: string | number; delta?: string; label: string; height?: number; fill?: boolean }) {
   return (
-    <div className="dz-kpi" aria-label={label} style={height ? { minHeight: height } : undefined}>
+    <div className={`dz-kpi${fill ? " dz-fill" : ""}`} aria-label={label} style={height ? { minHeight: height } : undefined}>
       <b>{String(value)}</b>
       {delta && <span>{delta}</span>}
     </div>
@@ -266,44 +268,117 @@ export interface DashboardGridProps {
   children(item: DashboardGridItem): ReactNode;
 }
 
-/** 12-column dashboard grid with HTML drag reordering and pointer resize (FTR.NAB.DSH-0002 R2). */
-export function DashboardGrid({ items, readOnly, onChange, children }: DashboardGridProps) {
-  const drag = useRef<string | null>(null);
-  const move = (target: string) => {
-    if (readOnly || !drag.current || drag.current === target) return;
-    const next = items.map((it) => ({ ...it }));
-    const a = next.find((it) => it.id === drag.current);
-    const b = next.find((it) => it.id === target);
-    drag.current = null;
-    if (!a || !b) return;
-    [a.x, a.y, b.x, b.y] = [b.x, b.y, a.x, a.y];
-    onChange(next);
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+const GRID_COLS = 12;
+
+function overlaps(a: DashboardGridItem, b: DashboardGridItem): boolean {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function gridMetrics(el: HTMLElement | null) {
+  const gap = 12;
+  const width = el?.getBoundingClientRect().width ?? 0;
+  const colW = width > 0 ? (width - gap * (GRID_COLS - 1)) / GRID_COLS : 60;
+  const row = el ? Number.parseFloat(getComputedStyle(el).getPropertyValue("--dz-row")) : 80;
+  return { colStep: colW + gap, rowStep: (Number.isFinite(row) && row > 0 ? row : 80) + gap };
+}
+
+function reposition(items: DashboardGridItem[], item: DashboardGridItem, x: number, y: number): { next: DashboardGridItem[]; swapId?: string } {
+  const candidate = { ...item, x, y };
+  const hit = items.find((it) => it.id !== item.id && overlaps(candidate, it));
+  if (!hit) {
+    return { next: items.map((it) => it.id === item.id ? candidate : it) };
+  }
+  return {
+    next: items.map((it) => {
+      if (it.id === item.id) return { ...candidate, x: hit.x, y: hit.y };
+      if (it.id === hit.id) return { ...it, x: item.x, y: item.y };
+      return it;
+    }),
+    swapId: hit.id,
   };
-  const startResize = (item: DashboardGridItem, e: React.PointerEvent) => {
-    if (readOnly) return;
+}
+
+/** 12-column dashboard grid: cards live at x/y/w/h, drag swaps with live preview, resize changes both axes (FTR.NAB.DSH-0002 R2). */
+export function DashboardGrid({ items, readOnly, onChange, children }: DashboardGridProps) {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [gesture, setGesture] = useState<{ items: DashboardGridItem[]; activeId: string; swapId?: string } | null>(null);
+
+  const startDrag = (item: DashboardGridItem, e: React.PointerEvent) => {
+    if (readOnly || e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("button, a, input, select, textarea")) return;
     e.preventDefault();
-    const sx = e.clientX, sy = e.clientY, sw = item.w, sh = item.h;
-    const up = () => {
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointermove", onMove);
-    };
+    const initial = items.map((it) => ({ ...it }));
+    const { colStep, rowStep } = gridMetrics(gridRef.current);
+    const sx = e.clientX, sy = e.clientY;
+    let latest = initial;
+    let swapId: string | undefined;
     const onMove = (ev: PointerEvent) => {
-      const w = Math.min(12, Math.max(1, Math.round(sw + (ev.clientX - sx) / 60)));
-      const h = Math.max(1, Math.round(sh + (ev.clientY - sy) / 60));
-      onChange(items.map((it) => it.id === item.id ? { ...it, w, h } : it));
+      const nx = clamp(item.x + Math.round((ev.clientX - sx) / colStep), 0, GRID_COLS - item.w);
+      const ny = Math.max(0, item.y + Math.round((ev.clientY - sy) / rowStep));
+      const moved = reposition(initial, item, nx, ny);
+      latest = moved.next;
+      swapId = moved.swapId;
+      setGesture({ items: latest, activeId: item.id, swapId });
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      setGesture(null);
+      if (latest !== initial) onChange(latest);
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   };
+
+  const startResize = (item: DashboardGridItem, e: React.PointerEvent) => {
+    if (readOnly || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const initial = items.map((it) => ({ ...it }));
+    const { colStep, rowStep } = gridMetrics(gridRef.current);
+    const sx = e.clientX, sy = e.clientY;
+    let latest = initial;
+    const onMove = (ev: PointerEvent) => {
+      const w = clamp(item.w + Math.round((ev.clientX - sx) / colStep), 1, GRID_COLS - item.x);
+      const h = Math.max(1, item.h + Math.round((ev.clientY - sy) / rowStep));
+      latest = initial.map((it) => it.id === item.id ? { ...it, w, h } : it);
+      setGesture({ items: latest, activeId: item.id });
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      setGesture(null);
+      if (latest !== initial) onChange(latest);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  };
+
+  const display = gesture?.items ?? items;
   return (
-    <div className="dz-grid">
-      {items.map((item) => (
-        <div key={item.id} className="dz-grid-item" style={{ gridColumn: `span ${Math.min(12, Math.max(1, item.w))}` }}
-          draggable={!readOnly} onDragStart={() => { drag.current = item.id; }} onDragOver={(e) => e.preventDefault()} onDrop={() => move(item.id)}>
-          {children(item)}
-          {!readOnly && <button type="button" className="dz-resize" aria-label="Resize" onPointerDown={(e) => startResize(item, e)} />}
-        </div>
-      ))}
+    <div ref={gridRef} className={`dz-grid${readOnly ? "" : " dz-edit"}`}>
+      {display.map((item) => {
+        const x = clamp(item.x, 0, GRID_COLS - 1);
+        const y = Math.max(0, item.y);
+        const w = clamp(item.w, 1, GRID_COLS - x);
+        const h = Math.max(1, item.h);
+        const cls = `dz-grid-item${gesture?.activeId === item.id ? " dz-active" : ""}${gesture?.swapId === item.id ? " dz-swap" : ""}`;
+        return (
+          <div key={item.id} className={cls}
+            style={{ gridColumn: `${x + 1} / span ${w}`, gridRow: `${y + 1} / span ${h}` }}
+            data-x={item.x} data-y={item.y} data-w={item.w} data-h={item.h}
+            onPointerDown={(e) => startDrag(item, e)}>
+            {children(item)}
+            {!readOnly && <button type="button" className="dz-resize" aria-label="Resize" onPointerDown={(e) => startResize(item, e)} />}
+          </div>
+        );
+      })}
     </div>
   );
 }
