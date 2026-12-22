@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import * as echarts from "echarts";
 
 /** FTR.NAB.DSH-0002 R17: unified dataviz chart spec shared by dashboards, chat cards and statistics. */
@@ -270,23 +270,27 @@ export interface DashboardGridProps {
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const GRID_COLS = 12;
-// Any movement resizes at once: positive deltas round up, negative deltas
-// round down, so there is no dead zone of half a cell.
-const resizeCells = (delta: number, step: number) => {
-  const raw = delta / step;
-  return raw >= 0 ? Math.ceil(raw) : Math.floor(raw);
-};
+const GRID_GAP = 12;
+
+/** Snaps a pixel size of a card to the nearest number of grid cells. */
+export function pixelsToGridSpan(size: number, step: number, gap: number, min = 1, max = Number.POSITIVE_INFINITY): number {
+  return clamp(Math.round((size + gap) / step), min, max);
+}
 
 function overlaps(a: DashboardGridItem, b: DashboardGridItem): boolean {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
 function gridMetrics(el: HTMLElement | null) {
-  const gap = 12;
+  const gap = GRID_GAP;
   const width = el?.getBoundingClientRect().width ?? 0;
   const colW = width > 0 ? (width - gap * (GRID_COLS - 1)) / GRID_COLS : 60;
   const row = el ? Number.parseFloat(getComputedStyle(el).getPropertyValue("--dz-row")) : 80;
-  return { colStep: colW + gap, rowStep: (Number.isFinite(row) && row > 0 ? row : 80) + gap };
+  const rowH = Number.isFinite(row) && row > 0 ? row : 80;
+  return {
+    gap, width: width > 0 ? width : colW * GRID_COLS + gap * (GRID_COLS - 1),
+    colStep: colW + gap, rowStep: rowH + gap, rowH,
+  };
 }
 
 function reposition(items: DashboardGridItem[], item: DashboardGridItem, x: number, y: number): { next: DashboardGridItem[]; swapId?: string } {
@@ -305,68 +309,145 @@ function reposition(items: DashboardGridItem[], item: DashboardGridItem, x: numb
   };
 }
 
+function beginGesture(pointerId: number, handle: HTMLElement, onBlur: () => void) {
+  window.addEventListener("blur", onBlur);
+  return () => {
+    window.removeEventListener("blur", onBlur);
+    try { if (handle.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId); } catch { /* already released */ }
+  };
+}
+
+interface GridGesture {
+  items: DashboardGridItem[];
+  activeId: string;
+  mode: "drag" | "resize";
+  swapId?: string;
+  preview?: { id: string; width: number; height: number };
+}
+
 /** 12-column dashboard grid: cards live at x/y/w/h, drag swaps with live preview, resize changes both axes (FTR.NAB.DSH-0002 R2). */
 export function DashboardGrid({ items, readOnly, onChange, children }: DashboardGridProps) {
   const gridRef = useRef<HTMLDivElement>(null);
-  const [gesture, setGesture] = useState<{ items: DashboardGridItem[]; activeId: string; swapId?: string } | null>(null);
+  const cleanupRef = useRef<(() => void) | null>(null);
+  const [gesture, setGesture] = useState<GridGesture | null>(null);
+
+  useEffect(() => () => { cleanupRef.current?.(); cleanupRef.current = null; }, []);
 
   const startDrag = (item: DashboardGridItem, e: React.PointerEvent) => {
     if (readOnly || e.button !== 0) return;
     const target = e.target as HTMLElement;
     if (target.closest("button, a, input, select, textarea")) return;
     e.preventDefault();
+    cleanupRef.current?.();
+    const pointerId = e.pointerId;
+    const handle = e.currentTarget as HTMLElement;
+    try { handle.setPointerCapture(pointerId); } catch { /* synthetic events */ }
     const initial = items.map((it) => ({ ...it }));
     const { colStep, rowStep } = gridMetrics(gridRef.current);
     const sx = e.clientX, sy = e.clientY;
     let latest = initial;
     let swapId: string | undefined;
-    const onMove = (ev: PointerEvent) => {
+    let active = true;
+    let removeAbort: (() => void) | null = null;
+    function onMove(ev: PointerEvent) {
+      if (!active || ev.pointerId !== pointerId) return;
+      ev.preventDefault();
       const nx = clamp(item.x + Math.round((ev.clientX - sx) / colStep), 0, GRID_COLS - item.w);
       const ny = Math.max(0, item.y + Math.round((ev.clientY - sy) / rowStep));
       const moved = reposition(initial, item, nx, ny);
       latest = moved.next;
       swapId = moved.swapId;
-      setGesture({ items: latest, activeId: item.id, swapId });
-    };
-    const up = () => {
+      setGesture({ items: latest, activeId: item.id, mode: "drag", swapId });
+    }
+    function cleanup() {
+      active = false;
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      handle.removeEventListener("lostpointercapture", onLost);
+      removeAbort?.();
+      removeAbort = null;
+      if (cleanupRef.current === cleanup) cleanupRef.current = null;
+    }
+    function finish(commit: boolean) {
+      if (!active) return;
+      cleanup();
       setGesture(null);
-      if (latest !== initial) onChange(latest);
-    };
+      if (commit && latest !== initial) onChange(latest);
+    }
+    function onUp(ev: PointerEvent) { if (ev.pointerId === pointerId) finish(true); }
+    function onCancel(ev: PointerEvent) { if (ev.pointerId === pointerId) finish(false); }
+    function onLost(ev: PointerEvent) { if (ev.pointerId === pointerId) finish(false); }
+    removeAbort = beginGesture(pointerId, handle, () => finish(false));
+    cleanupRef.current = cleanup;
     window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    handle.addEventListener("lostpointercapture", onLost);
+    setGesture({ items: initial, activeId: item.id, mode: "drag" });
   };
 
   const startResize = (item: DashboardGridItem, e: React.PointerEvent) => {
     if (readOnly || e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
+    cleanupRef.current?.();
+    const pointerId = e.pointerId;
     const handle = e.currentTarget as HTMLElement;
-    try { handle.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
+    try { handle.setPointerCapture(pointerId); } catch { /* synthetic events */ }
     const initial = items.map((it) => ({ ...it }));
-    const { colStep, rowStep } = gridMetrics(gridRef.current);
+    const metrics = gridMetrics(gridRef.current);
+    const itemEl = handle.closest(".dz-grid-item") as HTMLElement | null;
+    const rect = itemEl?.getBoundingClientRect();
+    const startWidth = rect?.width || item.w * metrics.colStep - metrics.gap;
+    const startHeight = rect?.height || item.h * metrics.rowStep - metrics.gap;
+    const minWidth = metrics.colStep - metrics.gap;
+    const maxWidth = Math.max(minWidth, metrics.width - item.x * metrics.colStep);
+    const minHeight = metrics.rowH;
     const sx = e.clientX, sy = e.clientY;
-    let latest = initial;
-    const onMove = (ev: PointerEvent) => {
-      const w = clamp(item.w + resizeCells(ev.clientX - sx, colStep), 1, GRID_COLS - item.x);
-      const h = Math.max(1, item.h + resizeCells(ev.clientY - sy, rowStep));
-      latest = initial.map((it) => it.id === item.id ? { ...it, w, h } : it);
-      setGesture({ items: latest, activeId: item.id });
-    };
-    const up = () => {
+    let preview: { id: string; width: number; height: number } | null = null;
+    let active = true;
+    let removeAbort: (() => void) | null = null;
+    function onMove(ev: PointerEvent) {
+      if (!active || ev.pointerId !== pointerId) return;
+      ev.preventDefault();
+      // Pixel preview follows the pointer continuously; it snaps to the grid
+      // only on release, so there is no half-cell dead zone and no jump.
+      const width = clamp(startWidth + ev.clientX - sx, minWidth, maxWidth);
+      const height = Math.max(minHeight, startHeight + ev.clientY - sy);
+      preview = { id: item.id, width, height };
+      setGesture({ items: initial, activeId: item.id, mode: "resize", preview });
+    }
+    function cleanup() {
+      active = false;
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
-      try { handle.releasePointerCapture(e.pointerId); } catch { /* already released */ }
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      handle.removeEventListener("lostpointercapture", onLost);
+      removeAbort?.();
+      removeAbort = null;
+      if (cleanupRef.current === cleanup) cleanupRef.current = null;
+    }
+    function finish(commit: boolean) {
+      if (!active) return;
+      cleanup();
       setGesture(null);
-      if (latest !== initial) onChange(latest);
-    };
+      if (!commit || !preview) return;
+      const w = pixelsToGridSpan(preview.width, metrics.colStep, metrics.gap, 1, GRID_COLS - item.x);
+      const h = pixelsToGridSpan(preview.height, metrics.rowStep, metrics.gap, 1);
+      if (w === item.w && h === item.h) return;
+      onChange(initial.map((it) => it.id === item.id ? { ...it, w, h } : it));
+    }
+    function onUp(ev: PointerEvent) { if (ev.pointerId === pointerId) finish(true); }
+    function onCancel(ev: PointerEvent) { if (ev.pointerId === pointerId) finish(false); }
+    function onLost(ev: PointerEvent) { if (ev.pointerId === pointerId) finish(false); }
+    removeAbort = beginGesture(pointerId, handle, () => finish(false));
+    cleanupRef.current = cleanup;
     window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    handle.addEventListener("lostpointercapture", onLost);
+    setGesture({ items: initial, activeId: item.id, mode: "resize" });
   };
 
   const display = gesture?.items ?? items;
@@ -377,10 +458,17 @@ export function DashboardGrid({ items, readOnly, onChange, children }: Dashboard
         const y = Math.max(0, item.y);
         const w = clamp(item.w, 1, GRID_COLS - x);
         const h = Math.max(1, item.h);
-        const cls = `dz-grid-item${gesture?.activeId === item.id ? " dz-active" : ""}${gesture?.swapId === item.id ? " dz-swap" : ""}`;
+        const dragging = gesture?.activeId === item.id && gesture.mode === "drag";
+        const resizing = gesture?.activeId === item.id && gesture.mode === "resize";
+        const preview = resizing && gesture?.preview?.id === item.id ? gesture.preview : null;
+        const cls = `dz-grid-item${dragging ? " dz-active" : ""}${resizing ? " dz-resizing" : ""}${gesture?.swapId === item.id ? " dz-swap" : ""}`;
+        const style: CSSProperties = {
+          gridColumn: `${x + 1} / span ${w}`, gridRow: `${y + 1} / span ${h}`,
+          ...(preview ? { width: preview.width, height: preview.height, justifySelf: "start", alignSelf: "start", zIndex: 4 } : {}),
+        };
         return (
           <div key={item.id} className={cls}
-            style={{ gridColumn: `${x + 1} / span ${w}`, gridRow: `${y + 1} / span ${h}` }}
+            style={style}
             data-x={item.x} data-y={item.y} data-w={item.w} data-h={item.h}
             onPointerDown={(e) => startDrag(item, e)}>
             {children(item)}
