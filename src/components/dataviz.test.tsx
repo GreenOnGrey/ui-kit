@@ -17,9 +17,13 @@ describe("dataviz", () => {
     expect(renderToStaticMarkup(<DatavizChart type="percent_stacked_bar" ariaLabel="Share" empty="No share" />)).toContain("No share");
     expect(renderToStaticMarkup(<DatavizChart type="stacked_area" ariaLabel="Trend" empty="No trend" />)).toContain("No trend");
   });
-  it("renders a 12-column grid", () => {
-    const html = renderToStaticMarkup(<DashboardGrid items={[{ id: "a", x: 0, y: 0, w: 6, h: 4 }]} onChange={() => {}}>{(it) => <span>{it.id}</span>}</DashboardGrid>);
+  it("renders a 12-column grid at explicit x/y/w/h", () => {
+    const html = renderToStaticMarkup(<DashboardGrid items={[{ id: "a", x: 0, y: 0, w: 6, h: 4 }, { id: "b", x: 6, y: 0, w: 6, h: 3 }]} onChange={() => {}}>{(item) => <span>{item.id}</span>}</DashboardGrid>);
     expect(html).toContain("dz-grid");
-    expect(html).toContain("span 6");
+    expect(html).toContain("grid-column:1 / span 6");
+    expect(html).toContain("grid-column:7 / span 6");
+    expect(html).toContain("grid-row:1 / span 4");
+    expect(html).toContain("grid-row:1 / span 3");
+    expect(html).toContain("dz-edit");
   });
 });

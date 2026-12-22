@@ -4,6 +4,14 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.41.0
+
+`DashboardGrid` honours the stored `x`, `y`, `w` and `h` of every card on the 12-column grid with fixed row
+units (FTR.NAB.DSH-0002 R2, R17). Drag is pointer-based with a live preview: a card follows the cursor and an
+overlapped card shows the swap before the drop. Resize changes width and height together diagonally from the
+real grid cells, and both gestures save once on release. `DatavizChart` takes `fill` to take the height of its
+parent, so a chart keeps its box while refreshing.
+
 ## 1.40.0
 
 The `expand` icon — four arrows from the centre to the corners — for opening a chart to full screen
