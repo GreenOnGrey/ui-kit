@@ -270,6 +270,12 @@ export interface DashboardGridProps {
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const GRID_COLS = 12;
+// Any movement resizes at once: positive deltas round up, negative deltas
+// round down, so there is no dead zone of half a cell.
+const resizeCells = (delta: number, step: number) => {
+  const raw = delta / step;
+  return raw >= 0 ? Math.ceil(raw) : Math.floor(raw);
+};
 
 function overlaps(a: DashboardGridItem, b: DashboardGridItem): boolean {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -338,13 +344,15 @@ export function DashboardGrid({ items, readOnly, onChange, children }: Dashboard
     if (readOnly || e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
+    const handle = e.currentTarget as HTMLElement;
+    try { handle.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
     const initial = items.map((it) => ({ ...it }));
     const { colStep, rowStep } = gridMetrics(gridRef.current);
     const sx = e.clientX, sy = e.clientY;
     let latest = initial;
     const onMove = (ev: PointerEvent) => {
-      const w = clamp(item.w + Math.round((ev.clientX - sx) / colStep), 1, GRID_COLS - item.x);
-      const h = Math.max(1, item.h + Math.round((ev.clientY - sy) / rowStep));
+      const w = clamp(item.w + resizeCells(ev.clientX - sx, colStep), 1, GRID_COLS - item.x);
+      const h = Math.max(1, item.h + resizeCells(ev.clientY - sy, rowStep));
       latest = initial.map((it) => it.id === item.id ? { ...it, w, h } : it);
       setGesture({ items: latest, activeId: item.id });
     };
@@ -352,6 +360,7 @@ export function DashboardGrid({ items, readOnly, onChange, children }: Dashboard
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
+      try { handle.releasePointerCapture(e.pointerId); } catch { /* already released */ }
       setGesture(null);
       if (latest !== initial) onChange(latest);
     };
@@ -375,7 +384,8 @@ export function DashboardGrid({ items, readOnly, onChange, children }: Dashboard
             data-x={item.x} data-y={item.y} data-w={item.w} data-h={item.h}
             onPointerDown={(e) => startDrag(item, e)}>
             {children(item)}
-            {!readOnly && <button type="button" className="dz-resize" aria-label="Resize" onPointerDown={(e) => startResize(item, e)} />}
+            {!readOnly && <button type="button" className="dz-resize" aria-label="Resize" title="Resize"
+              onPointerDown={(e) => startResize(item, e)} />}
           </div>
         );
       })}
