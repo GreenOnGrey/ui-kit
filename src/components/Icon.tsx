@@ -78,6 +78,7 @@ const PATHS = {
   source: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M10.5 11l-2 2.5 2 2.5M13.5 11l2 2.5-2 2.5"/>',
   pin: '<path d="M9 4h6l-1 6 4 4H6l4-4zM12 14v6"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',
+  expand: '<path d="M10 4H4v6M4 4l6 6M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6M14 20h6v-6M20 20l-6-6"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
   compress: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
   // a double chevron to the right: a panel folds to the right edge (FTR.HMR.SPEC-0001 R8)
