@@ -65,6 +65,9 @@ export function Chat(props: ChatProps) {
   // The ends and the height of the list at the last layout: earlier messages
   // loaded above it keep the place of the list.
   const lastLayout = useRef<{ first?: string; last?: string; height: number }>({ height: 0 });
+  // Whether the reader is at the end of the list: a list at its end stays there when
+  // styles, fonts or a growing field change its size; a list scrolled up stays put.
+  const pinned = useRef(true);
   // The list follows new messages and the growth of the last one: the dependencies are the trigger.
   useLayoutEffect(() => {
     const el = listRef.current;
@@ -75,8 +78,42 @@ export function Chat(props: ChatProps) {
     const prepended = was.first !== undefined && first !== was.first && last === was.last;
     el.scrollTop = prepended ? el.scrollTop + (el.scrollHeight - was.height) : el.scrollHeight;
     lastLayout.current = { first, last, height: el.scrollHeight };
+    pinned.current = atEnd(el);
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- the length and the growth of the tail only trigger
   }, [messages.length, first, last, tailText, tailSteps]);
+
+  // FTR.NAB.CMN-0005 tech §3.4: a layout that arrives after the first paint (styles, fonts, a
+  // wrapped line, a growing field) changes the size of the list and its children without
+  // changing the messages; a list pinned to its end follows them, a list scrolled up stays put.
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const pin = () => {
+      if (!el.isConnected) return;
+      if (pinned.current) el.scrollTop = el.scrollHeight;
+      lastLayout.current = { ...lastLayout.current, height: el.scrollHeight };
+    };
+    const onScroll = () => { pinned.current = atEnd(el); };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(pin) : null;
+    const observeChildren = () => {
+      if (!ro) return;
+      ro.disconnect();
+      ro.observe(el);
+      for (const child of Array.from(el.children)) ro.observe(child);
+    };
+    observeChildren();
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(() => { observeChildren(); pin(); }) : null;
+    mo?.observe(el, { childList: true });
+    window.addEventListener("load", pin);
+    void document.fonts?.ready.then(pin);
+    return () => {
+      ro?.disconnect();
+      mo?.disconnect();
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("load", pin);
+    };
+  }, [messages.length]);
 
   // R4: "/" at the start of the field without a space opens the palette
   const query = props.commands && !skill && text.startsWith("/") && !/\s/.test(text) ? text.slice(1) : null;

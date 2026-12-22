@@ -4,6 +4,13 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.34.0
+
+The dataviz charts animate again (FTR.NAB.DSH-0002 R17), and do not animate when the user asks for reduced motion.
+The chat keeps its message list pinned to the end when styles, fonts or a wrapped line change the layout after the
+first paint (FTR.NAB.CMN-0005 tech §3.4). The showcase snapshots render without LCD subpixel text antialiasing and
+with reduced motion, so the pictures no longer differ between CI runs (FTR.NAB.CMN-0005 qa §1).
+
 ## 1.33.0
 
 Two more dataviz types (FTR.NAB.DSH-0002 R17): `candlestick` (Japanese candlesticks, OHLC) and `waterfall` (waterfall / factor contribution chart: positive factors in green, negative in red, optional total bar).

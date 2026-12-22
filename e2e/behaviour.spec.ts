@@ -40,7 +40,7 @@ test("CMP-15 a page dialog insets nothing: its body keeps the width of the dialo
   await page.keyboard.press("Escape");
 });
 
-test("CMP-16 a side panel takes the focus, closes by Escape and by the backdrop", async ({ page }) => {
+test("CMP-16 a side panel takes the focus, closes by Escape and by the backdrop", async ({ page }, info) => {
   const s = await openSection(page, "overlay");
   await s.getByRole("button", { name: "Open a side panel" }).click();
   const dialog = page.getByRole("dialog", { name: "Release 1.4" });
@@ -49,7 +49,12 @@ test("CMP-16 a side panel takes the focus, closes by Escape and by the backdrop"
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await s.getByRole("button", { name: "Open a side panel" }).click();
-  await page.locator(".sidepanel-backdrop").click({ position: { x: 5, y: 5 } });
+  if (info.project.name === "phone") {
+    // on a phone the panel takes the whole width and covers the backdrop (R29): the close button closes it
+    await dialog.getByRole("button", { name: "Close" }).click();
+  } else {
+    await page.locator(".sidepanel-backdrop").click({ position: { x: 5, y: 5 } });
+  }
   await expect(dialog).toHaveCount(0);
 });
 
