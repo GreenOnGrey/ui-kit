@@ -273,6 +273,8 @@ select.inp.inherit {
 .dz-grid-item{position:relative;min-width:0;min-height:0;cursor:default;transition:outline-color .15s}
 .dz-edit .dz-grid-item{cursor:grab;touch-action:none}
 .dz-edit .dz-grid-item.dz-active{cursor:grabbing;z-index:3;opacity:.78;outline:2px dashed var(--violet);outline-offset:-2px}
+.dz-edit .dz-grid-item.dz-resizing{cursor:nwse-resize;z-index:4;outline:2px dashed var(--violet);outline-offset:-2px;transition:none}
+.dz-edit .dz-grid-item.dz-resizing .dz-resize{background:color-mix(in srgb,var(--violet) 14%,transparent)}
 .dz-edit .dz-grid-item.dz-swap{outline:2px solid var(--violet);outline-offset:-2px}
 .dz-resize{position:absolute;right:0;bottom:0;z-index:5;width:28px;height:28px;border:0;border-radius:0 0 var(--r-m) 0;background:transparent;padding:0;cursor:nwse-resize;touch-action:none;display:grid;place-items:center}
 .dz-resize::after{content:"";display:block;width:11px;height:11px;margin:4px 4px 2px 2px;border-right:2px solid var(--border-strong);border-bottom:2px solid var(--border-strong);opacity:.85}

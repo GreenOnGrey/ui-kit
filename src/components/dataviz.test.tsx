@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { DashboardGrid, DatavizChart, KpiCard } from "./Dataviz";
+import { DashboardGrid, DatavizChart, KpiCard, pixelsToGridSpan } from "./Dataviz";
 
 // FTR.NAB.DSH-0002 R17: dataviz components render without a product and expose accessible names.
 describe("dataviz", () => {
@@ -25,5 +25,12 @@ describe("dataviz", () => {
     expect(html).toContain("grid-row:1 / span 4");
     expect(html).toContain("grid-row:1 / span 3");
     expect(html).toContain("dz-edit");
+  });
+  it("snaps resized pixels to the nearest grid spans", () => {
+    const colStep = (1172 - 12 * 11) / 12 + 12;
+    expect(pixelsToGridSpan(580, colStep, 12)).toBe(6);
+    expect(pixelsToGridSpan(264, 92, 12)).toBe(3);
+    expect(pixelsToGridSpan(50, colStep, 12, 1)).toBe(1);
+    expect(pixelsToGridSpan(9999, colStep, 12, 1, 6)).toBe(6);
   });
 });

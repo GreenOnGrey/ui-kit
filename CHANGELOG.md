@@ -4,6 +4,10 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.42.1
+
+`DashboardGrid` resize follows the pointer smoothly in pixels and snaps to the nearest grid cells only on release, instead of jumping by a whole cell on the first pixel. Pointer capture, `pointerId` checks and cleanup on `pointercancel`, `lostpointercapture` and window blur prevent a resize or drag gesture from sticking (FTR.NAB.DSH-0002 R2).
+
 ## 1.42.0
 
 `DashboardGrid` resize now starts with the first pointer movement without a half-cell dead zone: positive deltas round up and negative deltas round down, pointer capture keeps the gesture on the corner handle, and the larger handle stays bound to the bottom-right corner of the card (FTR.NAB.DSH-0002 R2).
