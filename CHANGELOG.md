@@ -4,6 +4,12 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.36.0
+
+Two more dataviz types (FTR.NAB.DSH-0002 R17): `percent_stacked_bar` (100% stacked bar: every column is normalized
+to 100% and its axis shows shares) and `stacked_area` (stacked area chart). The showcase shows both and the `pie`
+layout keeps labels out of the legend and chart area.
+
 ## 1.35.0
 
 The `pie` chart of `DatavizChart` no longer overlaps its labels and legend in a small card

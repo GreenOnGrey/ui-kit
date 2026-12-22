@@ -14,6 +14,8 @@ describe("dataviz", () => {
   it("renders empty states for candlestick and factor analysis", () => {
     expect(renderToStaticMarkup(<DatavizChart type="candlestick" ariaLabel="Prices" empty="No candles" />)).toContain("No candles");
     expect(renderToStaticMarkup(<DatavizChart type="waterfall" ariaLabel="Factors" empty="No waterfall" />)).toContain("No waterfall");
+    expect(renderToStaticMarkup(<DatavizChart type="percent_stacked_bar" ariaLabel="Share" empty="No share" />)).toContain("No share");
+    expect(renderToStaticMarkup(<DatavizChart type="stacked_area" ariaLabel="Trend" empty="No trend" />)).toContain("No trend");
   });
   it("renders a 12-column grid", () => {
     const html = renderToStaticMarkup(<DashboardGrid items={[{ id: "a", x: 0, y: 0, w: 6, h: 4 }]} onChange={() => {}}>{(it) => <span>{it.id}</span>}</DashboardGrid>);
