@@ -4,6 +4,10 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.42.0
+
+`DashboardGrid` resize now starts with the first pointer movement without a half-cell dead zone: positive deltas round up and negative deltas round down, pointer capture keeps the gesture on the corner handle, and the larger handle stays bound to the bottom-right corner of the card (FTR.NAB.DSH-0002 R2).
+
 ## 1.41.0
 
 `DashboardGrid` honours the stored `x`, `y`, `w` and `h` of every card on the 12-column grid with fixed row
