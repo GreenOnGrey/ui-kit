@@ -67,6 +67,7 @@ function chartTheme(el: HTMLElement) {
     border: token("--border", "#e1dfea"),
     borderStrong: token("--border-strong", "#c9c5d8"),
     surface: token("--surface", "#ffffff"),
+    font: token("--font", '"Onest", system-ui, sans-serif'),
   };
 }
 
@@ -97,28 +98,32 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
     const palette = spec?.palette?.length ? spec.palette : PALETTE;
     const tooltip = {
       backgroundColor: theme.surface,
-      borderColor: theme.borderStrong,
+      borderColor: theme.border,
       borderWidth: 1,
-      textStyle: { color: theme.text },
-      extraCssText: "border-radius: var(--r-m); box-shadow: var(--shadow);",
+      padding: [6, 10] as [number, number],
+      textStyle: { color: theme.text, fontFamily: theme.font, fontSize: 12 },
+      extraCssText: "border-radius: var(--r-s); box-shadow: var(--shadow);",
     };
     const legend = {
       bottom: 0,
       type: "scroll" as const,
-      textStyle: { color: theme.text2 },
-      pageTextStyle: { color: theme.text2 },
+      itemWidth: 10,
+      itemHeight: 10,
+      itemGap: 12,
+      textStyle: { color: theme.text2, fontFamily: theme.font, fontSize: 12 },
+      pageTextStyle: { color: theme.text2, fontFamily: theme.font, fontSize: 12 },
       pageIconColor: theme.text2,
       pageIconInactiveColor: theme.muted,
     };
-    const axisLabel = { color: theme.text2 };
+    const axisLabel = { color: theme.muted, fontFamily: theme.font, fontSize: 10 };
     const axisLine = { lineStyle: { color: theme.border } };
     const splitLine = { lineStyle: { color: theme.border } };
     if (type === "pie") {
       chart.setOption({
         animation,
-        textStyle: { color: theme.text2 },
+        textStyle: { color: theme.muted, fontFamily: theme.font },
         tooltip: { ...tooltip, trigger: "item", formatter: "{b}: {c} ({d}%)" },
-        legend: { ...legend, left: "center", itemWidth: 10, itemHeight: 10, itemGap: 12, textStyle: { fontSize: 12, color: theme.text2 } },
+        legend: { ...legend, left: "center" },
         series: [{
           type: "pie",
           radius: ["36%", "58%"],
@@ -157,7 +162,7 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
       });
       chart.setOption({
         animation,
-        textStyle: { color: theme.text2 },
+        textStyle: { color: theme.muted, fontFamily: theme.font },
         tooltip: { ...tooltip, trigger: "axis", formatter: (ps: { dataIndex: number }[]) => {
           const i = ps[0]?.dataIndex ?? 0;
           const isTotal = typeof data.total === "number" && i === deltas.length - 1;
@@ -175,7 +180,7 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
     } else if (type === "candlestick") {
       chart.setOption({
         animation,
-        textStyle: { color: theme.text2 },
+        textStyle: { color: theme.muted, fontFamily: theme.font },
         tooltip: { ...tooltip, trigger: "axis" },
         legend,
         grid: { left: 56, right: 24, top: 20, bottom: 48 },
@@ -201,7 +206,7 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
       const option: echarts.EChartsOption = {
         animation,
         color: palette,
-        textStyle: { color: theme.text2 },
+        textStyle: { color: theme.muted, fontFamily: theme.font },
         tooltip: { ...tooltip, trigger: "axis", ...(percent ? { valueFormatter: (v: unknown) => `${Number(v).toFixed(1)}%` } : {}) },
         legend,
         grid: { left: 48, right: 24, top: 20, bottom: 48 },
