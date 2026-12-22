@@ -136,7 +136,9 @@
         "turnStopped": "interrumpido · respuesta detenida"
       }
     },
-    "retryQueued": "El reintento espera en la cola"
+    "retryQueued": "El reintento espera en la cola",
+    "collapse": "Contraer chat",
+    "expand": "Expandir {name}"
   },
   "agent": {
     "menu": "Agente",

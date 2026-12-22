@@ -4,6 +4,12 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.39.0
+
+The side panel of the chat (`ChatPanel`, FTR.NAB.CMN-0005 R30): the panel with the header and the agent
+settings menu, the conversation list, the chat of the kit, the folded rail and the mobile button. Hammurapi
+and the dashboards plugin use it instead of their own chat shell.
+
 ## 1.38.0
 
 The `gear` icon is a cogwheel instead of rays around a circle (FTR.NAB.CMN-0005 design §2).

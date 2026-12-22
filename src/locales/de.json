@@ -136,7 +136,9 @@
         "turnStopped": "abgebrochen · Antwort gestoppt"
       }
     },
-    "retryQueued": "Die Wiederholung wartet in der Warteschlange"
+    "retryQueued": "Die Wiederholung wartet in der Warteschlange",
+    "collapse": "Chat einklappen",
+    "expand": "{name} ausklappen"
   },
   "agent": {
     "menu": "Agent",
