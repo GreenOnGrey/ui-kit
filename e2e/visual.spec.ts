@@ -1,6 +1,10 @@
 import { SECTIONS } from "../showcase/sections";
 import { demo, dragFiles, expect, openSection, test } from "./fixtures";
 
+// FTR.NAB.CMN-0005 qa §1, decision 12: snapshots run with reduced motion from the start,
+// so animated spinners and typing dots do not change composited layers between captures.
+test.use({ reducedMotion: "reduce" });
+
 // KIT-02, CMP-10: every section of the showcase in both themes, at the width of
 // a desktop and of a phone (the projects). A changed snapshot is a visible
 // change: it needs an entry in CHANGELOG.md and at least a minor version (R24).

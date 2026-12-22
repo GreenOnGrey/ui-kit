@@ -45,6 +45,15 @@ export async function openSection(page: Page, id: string, theme: "light" | "dark
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
   });
+  // The chat pins its list to the end; styles and fonts that arrive after the first layout can
+  // reflow it, so the snapshot pins every list once more (FTR.NAB.CMN-0005 qa §1, decision 14).
+  await page.evaluate(async () => {
+    document.querySelectorAll(".msgs").forEach((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
   return section;
 }
 
