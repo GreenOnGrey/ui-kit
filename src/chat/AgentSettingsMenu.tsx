@@ -72,12 +72,14 @@ export function agentModelOptions(t: TFunction, lng: string, s: AgentModelState)
  * options mean only the product knows (R7): it passes them with their icons. The
  * strings are the kit's; `hint` replaces the hint of the kit where the product
  * saves the agent elsewhere. */
-export function AgentSettingsMenu({ name, value, options, models, hint, onRename, onPick, onModel, onClose }: {
+export function AgentSettingsMenu({ name, value, options, models, hint, narrow, onRename, onPick, onModel, onClose }: {
   name: string;
   value: string;
   options: AgentOption[];
   models?: AgentModelState;
   hint?: ReactNode;
+  /** A narrow place — a side panel: the options go in one column. */
+  narrow?: boolean;
   onRename: (name: string) => void;
   onPick: (key: string) => void;
   onModel?: (choice: AgentModelChoice) => void;
@@ -95,7 +97,7 @@ export function AgentSettingsMenu({ name, value, options, models, hint, onRename
   };
   return (
     <AgentMenu label={t("agent.menu")} name={name} value={value} optionsLabel={t("agent.options")} hint={hint ?? t("agent.everywhere")}
-      options={options}
+      narrow={narrow} options={options}
       models={block ? { label: t("agent.model"), options: block.options, value: block.value, onPick: pickModel, empty: t("agent.noModels") } : undefined}
       onRename={onRename} onPick={onPick} onClose={onClose} />
   );

@@ -136,7 +136,9 @@
         "turnStopped": "stopped · the turn was stopped"
       }
     },
-    "retryQueued": "The retry waits in the queue"
+    "retryQueued": "The retry waits in the queue",
+    "collapse": "Collapse chat",
+    "expand": "Expand {name}"
   },
   "agent": {
     "menu": "Agent",

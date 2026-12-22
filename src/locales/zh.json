@@ -136,7 +136,9 @@
         "turnStopped": "已中断 · 回答已停止"
       }
     },
-    "retryQueued": "重试正在队列中等待"
+    "retryQueued": "重试正在队列中等待",
+    "collapse": "收起聊天",
+    "expand": "展开 {name}"
   },
   "agent": {
     "menu": "智能体",
