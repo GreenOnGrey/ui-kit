@@ -2188,3 +2188,150 @@ select.inp.inherit {
 .rec-live .recbar{border-color:var(--border-strong);background:var(--surface-2)}
 .rec-live .recbar .dot.live{background:var(--green);animation:none}
 .rec-live .recbar .lvl i{background:var(--green)}
+
+/* FTR.NAB.CMN-0005 R30: the side panel of the chat — the header with the agent,
+   the conversation list, the chat and the folded rail. Products style only the
+   layout around the panel. */
+.chatpanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  transition: width 0.2s ease;
+}
+.chatpanel.collapsed {
+  width: 40px;
+}
+.chatpanel-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.chatpanel.collapsed .chatpanel-inner {
+  display: none;
+}
+.chatpanel-h {
+  position: relative;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.chatpanel-h .who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.chatpanel-h .who b {
+  font-size: 14px;
+}
+.chatpanel-ctx {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.chatpanel-ctx.topic {
+  color: var(--text-2);
+}
+.chatpanel-notices {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.chatpanel-close {
+  display: none !important;
+}
+.chatpanel-rail {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 40px;
+  height: 100%;
+  min-height: 0;
+  padding: 12px 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  cursor: pointer;
+}
+.chatpanel.collapsed .chatpanel-rail {
+  display: flex;
+}
+.chatpanel-rail:hover {
+  background: var(--surface-2);
+}
+.chatpanel-rail-av {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.chatpanel-rail-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--violet);
+  border: 2px solid var(--surface);
+}
+.chatpanel-rail-name {
+  writing-mode: vertical-rl;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  max-height: 60vh;
+}
+.chatpanel-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 30;
+  display: none;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chatpanel {
+    transition: none;
+  }
+}
+@media (max-width: 900px) {
+  .chatpanel,
+  .chatpanel.collapsed {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    display: none;
+    width: auto;
+    border-left: 0;
+    transition: none;
+  }
+  .chatpanel.open {
+    display: flex;
+  }
+  .chatpanel.collapsed .chatpanel-inner {
+    display: flex;
+  }
+  .chatpanel-rail,
+  .chatpanel-collapse {
+    display: none !important;
+  }
+  .chatpanel-close {
+    display: grid !important;
+  }
+  .chatpanel-fab {
+    display: inline-flex;
+  }
+}
