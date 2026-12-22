@@ -235,16 +235,16 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
     return () => { ro?.disconnect(); chart.dispose(); };
   }, [type, data, spec, hasData, theme]);
   if (type === "kpi") {
-    return <KpiCard value={data?.value ?? "—"} delta={data?.delta} label={ariaLabel} />;
+    return <KpiCard value={data?.value ?? "—"} delta={data?.delta} label={ariaLabel} height={height} />;
   }
   if (!hasData) return <div className="dz-empty" style={{ height }}>{empty ?? "—"}</div>;
   return <div ref={box} className="dz-chart" style={{ height }} role="img" aria-label={ariaLabel} />;
 }
 
 /** KPI card of a dashboard (FTR.NAB.DSH-0002 R17). */
-export function KpiCard({ value, delta, label }: { value: string | number; delta?: string; label: string }) {
+export function KpiCard({ value, delta, label, height }: { value: string | number; delta?: string; label: string; height?: number }) {
   return (
-    <div className="dz-kpi" aria-label={label}>
+    <div className="dz-kpi" aria-label={label} style={height ? { minHeight: height } : undefined}>
       <b>{String(value)}</b>
       {delta && <span>{delta}</span>}
     </div>

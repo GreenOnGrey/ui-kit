@@ -8,7 +8,8 @@ in a major.
 
 The dataviz charts take the colour tokens of the active theme for their axes, legend, grid lines and tooltip
 (FTR.NAB.DSH-0002 R17): in the dark theme the tooltip is dark instead of white with dark text, and switching the
-theme restyles the chart without remounting it.
+theme restyles the chart without remounting it. The showcase cards of all dataviz types share one chart height
+so the rows line up.
 
 ## 1.36.0
 
