@@ -4,6 +4,11 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.40.0
+
+The `expand` icon — four arrows from the centre to the corners — for opening a chart to full screen
+(FTR.NAB.DSH-0002 R5).
+
 ## 1.39.0
 
 The side panel of the chat (`ChatPanel`, FTR.NAB.CMN-0005 R30): the panel with the header and the agent
