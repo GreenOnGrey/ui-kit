@@ -4,6 +4,12 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.35.0
+
+The `pie` chart of `DatavizChart` no longer overlaps its labels and legend in a small card
+(FTR.NAB.DSH-0002 R17): the slices carry no outside labels (the legend names them and the tooltip shows the value and
+share), the donut is smaller and centred above a centred legend.
+
 ## 1.34.0
 
 The dataviz charts animate again (FTR.NAB.DSH-0002 R17), and do not animate when the user asks for reduced motion.
