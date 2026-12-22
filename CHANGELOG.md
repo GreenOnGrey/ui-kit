@@ -4,6 +4,12 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.37.0
+
+The dataviz charts take the colour tokens of the active theme for their axes, legend, grid lines and tooltip
+(FTR.NAB.DSH-0002 R17): in the dark theme the tooltip is dark instead of white with dark text, and switching the
+theme restyles the chart without remounting it.
+
 ## 1.36.0
 
 Two more dataviz types (FTR.NAB.DSH-0002 R17): `percent_stacked_bar` (100% stacked bar: every column is normalized
