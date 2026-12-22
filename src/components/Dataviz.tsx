@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as echarts from "echarts";
 
 /** FTR.NAB.DSH-0002 R17: unified dataviz chart spec shared by dashboards, chat cards and statistics. */
@@ -56,23 +56,74 @@ function prefersReducedMotion() {
   return typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Theme colours of the kit tokens around the chart (FTR.NAB.DSH-0002 R17). */
+function chartTheme(el: HTMLElement) {
+  const styles = getComputedStyle(el);
+  const token = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
+  return {
+    text: token("--text", "#1b1830"),
+    text2: token("--text-2", "#55506e"),
+    muted: token("--muted", "#8a86a0"),
+    border: token("--border", "#e1dfea"),
+    borderStrong: token("--border-strong", "#c9c5d8"),
+    surface: token("--surface", "#ffffff"),
+    font: token("--font", '"Onest", system-ui, sans-serif'),
+  };
+}
+
+const finiteShareValue = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, v) : 0);
+
 /** Interactive ECharts chart; follows the container width and the product theme tokens. */
 export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty }: DatavizChartProps) {
   const box = useRef<HTMLDivElement>(null);
+  const [theme, setTheme] = useState<ReturnType<typeof chartTheme> | null>(null);
   const hasData = !!data && ((data.labels?.length ?? 0) > 0 || (data.series?.length ?? 0) > 0 || data.value !== undefined);
+  // The theme of the product can change without this component rendering again.
+  useEffect(() => {
+    const update = () => { if (box.current) setTheme(chartTheme(box.current)); };
+    update();
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(update) : null;
+    mo?.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const mq = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    mq?.addEventListener?.("change", update);
+    return () => { mo?.disconnect(); mq?.removeEventListener?.("change", update); };
+  }, []);
   useEffect(() => {
     const el = box.current;
-    if (!el || !data || !hasData || type === "kpi") return;
+    if (!el || !data || !hasData || type === "kpi" || !theme) return;
     const chart = echarts.init(el, undefined, { renderer: "svg" });
     const animation = !prefersReducedMotion();
     const labels = data.labels ?? [];
     const series = data.series ?? [];
     const palette = spec?.palette?.length ? spec.palette : PALETTE;
+    const tooltip = {
+      backgroundColor: theme.surface,
+      borderColor: theme.border,
+      borderWidth: 1,
+      padding: [6, 10] as [number, number],
+      textStyle: { color: theme.text, fontFamily: theme.font, fontSize: 12 },
+      extraCssText: "border-radius: var(--r-s); box-shadow: var(--shadow);",
+    };
+    const legend = {
+      bottom: 0,
+      type: "scroll" as const,
+      itemWidth: 10,
+      itemHeight: 10,
+      itemGap: 12,
+      textStyle: { color: theme.text2, fontFamily: theme.font, fontSize: 12 },
+      pageTextStyle: { color: theme.text2, fontFamily: theme.font, fontSize: 12 },
+      pageIconColor: theme.text2,
+      pageIconInactiveColor: theme.muted,
+    };
+    const axisLabel = { color: theme.muted, fontFamily: theme.font, fontSize: 10 };
+    const axisLine = { lineStyle: { color: theme.border } };
+    const splitLine = { lineStyle: { color: theme.border } };
     if (type === "pie") {
       chart.setOption({
         animation,
-        tooltip: { trigger: "item", formatter: "{b}: {c} ({d}%)" },
-        legend: { bottom: 0, left: "center", itemWidth: 10, itemHeight: 10, itemGap: 12, textStyle: { fontSize: 12 } },
+        textStyle: { color: theme.muted, fontFamily: theme.font },
+        tooltip: { ...tooltip, trigger: "item", formatter: "{b}: {c} ({d}%)" },
+        legend: { ...legend, left: "center" },
         series: [{
           type: "pie",
           radius: ["36%", "58%"],
@@ -111,15 +162,16 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
       });
       chart.setOption({
         animation,
-        tooltip: { trigger: "axis", formatter: (ps: { dataIndex: number }[]) => {
+        textStyle: { color: theme.muted, fontFamily: theme.font },
+        tooltip: { ...tooltip, trigger: "axis", formatter: (ps: { dataIndex: number }[]) => {
           const i = ps[0]?.dataIndex ?? 0;
           const isTotal = typeof data.total === "number" && i === deltas.length - 1;
           const val = isTotal ? data.total : deltas[i];
           return `${labels2[i] ?? ""}: ${val}`;
         } },
         grid: { left: 56, right: 24, top: 20, bottom: 48 },
-        xAxis: { type: "category", data: labels2 },
-        yAxis: { type: "value" },
+        xAxis: { type: "category", data: labels2, axisLabel, axisLine, axisTick: { show: false } },
+        yAxis: { type: "value", axisLabel, splitLine },
         series: [
           { name: "base", type: "bar", stack: "wf", silent: true, data: base, barMaxWidth: 46 },
           { name: series[0]?.name ?? "Change", type: "bar", stack: "wf", data: bars, barMaxWidth: 46 },
@@ -128,11 +180,12 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
     } else if (type === "candlestick") {
       chart.setOption({
         animation,
-        tooltip: { trigger: "axis" },
-        legend: { bottom: 0, type: "scroll" },
+        textStyle: { color: theme.muted, fontFamily: theme.font },
+        tooltip: { ...tooltip, trigger: "axis" },
+        legend,
         grid: { left: 56, right: 24, top: 20, bottom: 48 },
-        xAxis: { type: "category", data: labels },
-        yAxis: { type: "value", scale: true },
+        xAxis: { type: "category", data: labels, axisLabel, axisLine, axisTick: { show: false } },
+        yAxis: { type: "value", scale: true, axisLabel, splitLine },
         series: series.map((s) => ({
           name: s.name ?? "OHLC",
           type: "candlestick",
@@ -143,24 +196,26 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
     } else {
       const kind = type === "scatter" ? "scatter" : type === "line" || type === "area" || type === "stacked_area" ? "line" : "bar";
       const percent = type === "percent_stacked_bar";
-      const value = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, v) : 0);
-      const totals = labels.map((_, idx) => series.reduce((sum, s) => sum + value(s.values?.[idx]), 0));
+      const totals = labels.map((_, idx) => series.reduce((sum, s) => sum + finiteShareValue(s.values?.[idx]), 0));
       const seriesData = (s: DatavizSeries) => percent
         ? labels.map((_, idx) => {
             const total = totals[idx] ?? 0;
-            return total > 0 ? +((value(s.values?.[idx]) / total) * 100).toFixed(2) : 0;
+            return total > 0 ? +((finiteShareValue(s.values?.[idx]) / total) * 100).toFixed(2) : 0;
           })
         : (s.values ?? []);
       const option: echarts.EChartsOption = {
         animation,
         color: palette,
-        tooltip: { trigger: "axis", ...(percent ? { valueFormatter: (v: unknown) => `${Number(v).toFixed(1)}%` } : {}) },
-        legend: { bottom: 0, type: "scroll" },
+        textStyle: { color: theme.muted, fontFamily: theme.font },
+        tooltip: { ...tooltip, trigger: "axis", ...(percent ? { valueFormatter: (v: unknown) => `${Number(v).toFixed(1)}%` } : {}) },
+        legend,
         grid: { left: 48, right: 24, top: 20, bottom: 48 },
-        xAxis: type === "scatter" ? { type: "value", name: spec?.xAxis ?? "" } : { type: "category", data: labels },
+        xAxis: type === "scatter"
+          ? { type: "value", name: spec?.xAxis ?? "", axisLabel, axisLine, splitLine }
+          : { type: "category", data: labels, axisLabel, axisLine, axisTick: { show: false } },
         yAxis: percent
-          ? { type: "value", name: spec?.yAxis ?? "", min: 0, max: 100, interval: 25, axisLabel: { formatter: "{value}%" } }
-          : { type: "value", name: spec?.yAxis ?? "" },
+          ? { type: "value", name: spec?.yAxis ?? "", min: 0, max: 100, interval: 25, axisLabel: { ...axisLabel, formatter: "{value}%" }, splitLine }
+          : { type: "value", name: spec?.yAxis ?? "", axisLabel, splitLine },
         series: series.map((s, i) => ({
           name: s.name ?? `Series ${i + 1}`,
           type: kind,
@@ -178,18 +233,18 @@ export function DatavizChart({ type, data, spec, height = 220, ariaLabel, empty 
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => chart.resize()) : null;
     ro?.observe(el);
     return () => { ro?.disconnect(); chart.dispose(); };
-  }, [type, data, spec, hasData]);
+  }, [type, data, spec, hasData, theme]);
   if (type === "kpi") {
-    return <KpiCard value={data?.value ?? "—"} delta={data?.delta} label={ariaLabel} />;
+    return <KpiCard value={data?.value ?? "—"} delta={data?.delta} label={ariaLabel} height={height} />;
   }
   if (!hasData) return <div className="dz-empty" style={{ height }}>{empty ?? "—"}</div>;
   return <div ref={box} className="dz-chart" style={{ height }} role="img" aria-label={ariaLabel} />;
 }
 
 /** KPI card of a dashboard (FTR.NAB.DSH-0002 R17). */
-export function KpiCard({ value, delta, label }: { value: string | number; delta?: string; label: string }) {
+export function KpiCard({ value, delta, label, height }: { value: string | number; delta?: string; label: string; height?: number }) {
   return (
-    <div className="dz-kpi" aria-label={label}>
+    <div className="dz-kpi" aria-label={label} style={height ? { minHeight: height } : undefined}>
       <b>{String(value)}</b>
       {delta && <span>{delta}</span>}
     </div>
