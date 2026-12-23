@@ -4,6 +4,10 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.43.0
+
+The `Select` field always uses the primary text colour for its selected value, even inside a muted form or field container, instead of inheriting the container's secondary grey colour (FTR.NAB.CMN-0005 R24). The new `Field` component renders a form field with the kit label, optional hint/error and the shared `.field` styles, so products do not duplicate form field markup or CSS; it supports grouped labels, grid styling and flush spacing, and `Select` accepts an `id` for label association. The showcase Forms section shows the component.
+
 ## 1.42.1
 
 `DashboardGrid` resize follows the pointer smoothly in pixels and snaps to the nearest grid cells only on release, instead of jumping by a whole cell on the first pixel. Pointer capture, `pointerId` checks and cleanup on `pointercancel`, `lostpointercapture` and window blur prevent a resize or drag gesture from sticking (FTR.NAB.DSH-0002 R2).
