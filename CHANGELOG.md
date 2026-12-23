@@ -4,6 +4,11 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.45.0
+
+`DatavizChart` keeps the legend selection across data refreshes: hiding a series with a legend click no longer
+resets when the dashboard polls new chart data and ECharts is re-created for the update.
+
 ## 1.44.0
 
 `DatavizChart` formats the numbers of axes, tooltips, shares and OHLC values with the decimal separator and grouping
