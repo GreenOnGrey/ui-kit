@@ -9,12 +9,12 @@ export type SelectOption<V extends string> = { value: V; label: ReactNode };
  * Space choose, Escape and Tab close; a click outside closes. `label` names the list for a screen reader; the field
  * is read as the label and the chosen value. The list is placed fixed by the field and follows it on a scroll, so a
  * scrolling panel does not cut it; without room below it opens upwards. */
-export function Select<V extends string>({ value, options, onChange, label, small, className }: {
-  value: V; options: SelectOption<V>[]; onChange: (value: V) => void; label: string; small?: boolean; className?: string;
+export function Select<V extends string>({ value, options, onChange, label, small, className, id }: {
+  value: V; options: SelectOption<V>[]; onChange: (value: V) => void; label: string; small?: boolean; className?: string; id?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const id = useId();
+  const uid = useId();
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -57,7 +57,7 @@ export function Select<V extends string>({ value, options, onChange, label, smal
     setActive(i);
     // the list scrolls itself to the option, the page stays where it is
     const box = list.current;
-    const opt = box?.querySelector<HTMLElement>(`#${CSS.escape(`${id}-${i}`)}`);
+    const opt = box?.querySelector<HTMLElement>(`#${CSS.escape(`${uid}-${i}`)}`);
     if (box && opt) {
       if (opt.offsetTop < box.scrollTop) box.scrollTop = opt.offsetTop;
       else if (opt.offsetTop + opt.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = opt.offsetTop + opt.offsetHeight - box.clientHeight;
@@ -91,18 +91,18 @@ export function Select<V extends string>({ value, options, onChange, label, smal
 
   return (
     <div className={`select${small ? " sm" : ""}${className ? ` ${className}` : ""}`} ref={ref}>
-      <span id={`${id}-label`} hidden>{label}</span>
-      <button type="button" className="select-btn" ref={button} aria-haspopup="listbox" aria-expanded={open}
-        aria-labelledby={`${id}-label ${id}-value`} aria-controls={open ? `${id}-list` : undefined}
+      <span id={`${uid}-label`} hidden>{label}</span>
+      <button type="button" id={id} className="select-btn" ref={button} aria-haspopup="listbox" aria-expanded={open}
+        aria-labelledby={`${uid}-label ${uid}-value`} aria-controls={open ? `${uid}-list` : undefined}
         onClick={() => (open ? setOpen(false) : show())} onKeyDown={onButtonKey}>
-        <span className="select-val" id={`${id}-value`}>{options[current]?.label}</span>
+        <span className="select-val" id={`${uid}-value`}>{options[current]?.label}</span>
         <Icon name="down" size={14} />
       </button>
       {open && (
-        <div className="select-list" id={`${id}-list`} role="listbox" aria-label={label} tabIndex={-1} ref={list} onKeyDown={onListKey} style={place}
-          aria-activedescendant={`${id}-${active}`}>
+        <div className="select-list" id={`${uid}-list`} role="listbox" aria-label={label} tabIndex={-1} ref={list} onKeyDown={onListKey} style={place}
+          aria-activedescendant={`${uid}-${active}`}>
           {options.map((o, i) => (
-            <div key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === value}
+            <div key={o.value} id={`${uid}-${i}`} role="option" aria-selected={o.value === value}
               className={`select-opt${i === active ? " active" : ""}`} onMouseEnter={() => setActive(i)}
               onMouseDown={(e) => e.preventDefault()} onClick={() => pick(i)}>
               <span className="select-val">{o.label}</span>

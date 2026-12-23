@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import {
-  Avatar, Button, Empty, GitHubIcon, Icon, IconButton, Loading, Markdown, Menu, Modal, Select, SidePanel, Switch, Tabs, TopBar, useToast,
+  Avatar, Button, Empty, Field, GitHubIcon, Icon, IconButton, Loading, Markdown, Menu, Modal, Select, SidePanel, Switch, Tabs, TopBar, useToast,
   type LinkComponent,
 } from "../src";
 import { ICON_NAMES } from "../src/components/Icon";
@@ -139,6 +139,7 @@ function Sections() {
             <div className="field"><label htmlFor="f4">Note</label><textarea id="f4" className="inp" rows={2} defaultValue="Text" /></div>
           </div>
         </Example>
+        <Example label="Field: label, control, hint, error and grouped choices share one form style"><FieldDemo /></Example>
         <Example label="Select: a list drawn by the kit, in the theme; the arrows, Enter and Escape"><SelectDemo /></Example>
         <Example label="Switch"><SwitchDemo /></Example>
         <Example label="Search"><form className="search" role="search" style={{ maxWidth: 320 }}><Icon name="search" /><input placeholder="Search" aria-label="Search" /></form></Example>
@@ -455,6 +456,30 @@ const RUNS = [
   { value: "r1", label: "Run 1 of 2 · 11 Nov 2026, 09:38 · Failed" },
 ];
 const ZONES = [{ value: "msk", label: "Europe/Moscow" }, { value: "utc", label: "UTC" }, { value: "ber", label: "Europe/Berlin" }];
+
+function FieldDemo() {
+  const [name, setName] = useState("Release 1.4");
+  const [region, setRegion] = useState("msk");
+  return (
+    <div className="form-grid" style={{ maxWidth: 720 }}>
+      <Field label="Project name" htmlFor="fd-name" hint="Up to 120 characters">
+        <input id="fd-name" className="inp" value={name} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <Field label="Region" htmlFor="fd-region">
+        <Select id="fd-region" label="Region" value={region} options={ZONES} onChange={setRegion} />
+      </Field>
+      <Field label="Webhook URL" htmlFor="fd-url" error="Give an address with https://">
+        <input id="fd-url" className="inp" defaultValue="nabu.example" aria-invalid="true" />
+      </Field>
+      <Field label="Channels" group hint="At least one channel">
+        <div className="row" style={{ gap: 12 }}>
+          <label className="chip on"><input type="checkbox" defaultChecked /> Mail</label>
+          <label className="chip"><input type="checkbox" /> Chat</label>
+        </div>
+      </Field>
+    </div>
+  );
+}
 
 function SelectDemo() {
   const [run, setRun] = useState("r2");

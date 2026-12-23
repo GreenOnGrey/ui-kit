@@ -145,4 +145,13 @@ describe("Field form control (FTR.NAB.CMN-0005)", () => {
     expect(out).toContain('<div class="hint">Help</div>');
     expect(out).toContain('<div class="err-text" role="alert">Required</div>');
   });
+  it("supports a labelled group and a grid style", () => {
+    const out = html(<Field label="Channels" group style={{ gridColumn: "1 / -1" }}>
+      <input type="checkbox" />
+    </Field>);
+    expect(out).toContain('class="field"');
+    expect(out).toContain('role="group"');
+    expect(out).toContain('class="field-label"');
+    expect(out).toContain('grid-column:1 / -1');
+  });
 });
