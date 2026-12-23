@@ -1,9 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { DashboardGrid, DatavizChart, KpiCard, pixelsToGridSpan } from "./Dataviz";
+import { DashboardGrid, DatavizChart, KpiCard, formatChartNumber, pixelsToGridSpan } from "./Dataviz";
 
 // FTR.NAB.DSH-0002 R17: dataviz components render without a product and expose accessible names.
 describe("dataviz", () => {
+  it("formats chart numbers with the decimal separator of the locale", () => {
+    expect(formatChartNumber(0.026056, "ru")).toBe("0,03");
+    expect(formatChartNumber(0.026056, "en")).toBe("0.03");
+    expect(formatChartNumber(0.055043, "ru")).toBe("0,06");
+  });
   it("renders KPI and empty chart states", () => {
     const kpi = renderToStaticMarkup(<KpiCard value="12,7 млн ₽" delta="+3%" label="Revenue" />);
     expect(kpi).toContain("12,7 млн ₽");

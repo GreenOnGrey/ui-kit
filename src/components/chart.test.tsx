@@ -34,6 +34,11 @@ describe("Chart (FTR.NAB.MEM-0001 MEM-UK-01)", () => {
     expect(out).not.toContain("Show as a table");
   });
 
+  it("formats default numbers in the locale of the kit", () => {
+    const out = html(<Chart x={days} stacked ariaLabel="Cost" series={cost} />, "ru");
+    expect(out).toContain(">2,5<");
+  });
+
   it("table=\"toggle\" brings the visible button back", () => {
     const out = html(<Chart x={days} ariaLabel="Cost" series={cost} table="toggle" />);
     expect(out).toContain("Show as a table");
