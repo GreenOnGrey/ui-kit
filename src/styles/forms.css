@@ -165,6 +165,7 @@
   height: var(--ctl-h, var(--ctl-l));
   padding: 0 10px 0 12px;
   background: var(--surface);
+  color: var(--text);
   text-align: left;
 }
 .select-btn .i {
