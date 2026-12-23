@@ -6,6 +6,7 @@ import { ICON_NAMES } from "./Icon";
 import { Markdown } from "./Markdown";
 import { Avatar, Loading, Switch, initials } from "./ui";
 import { Button, IconButton } from "./Button";
+import { Field } from "./Field";
 import { Tabs } from "./Tabs";
 import { TopBar, type LinkComponent } from "./TopBar";
 import { LoginScreen } from "../login";
@@ -130,5 +131,18 @@ describe("LoginScreen (CMP-10)", () => {
 
   it("announces the error", () => {
     expect(screen("Failed")).toContain('<div class="err-text" role="alert">Failed</div>');
+  });
+});
+
+describe("Field form control (FTR.NAB.CMN-0005)", () => {
+  it("wraps a label, control, hint and error with one shared field style", () => {
+    const out = html(<Field label="Title" htmlFor="title" hint="Help" error="Required" flush>
+      <input id="title" className="inp" />
+    </Field>);
+    expect(out).toContain('class="field flush"');
+    expect(out).toContain('<label for="title">Title</label>');
+    expect(out).toContain('<input id="title" class="inp"/>');
+    expect(out).toContain('<div class="hint">Help</div>');
+    expect(out).toContain('<div class="err-text" role="alert">Required</div>');
   });
 });
