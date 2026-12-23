@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { useKitT } from "../i18n";
+import { useKitLocale, useKitT } from "../i18n";
 
 /** A series of a chart: `color` is a colour of the graph (g-c1…g-c6); a line can take the right axis, a scale of
  * its own (FTR.NAB.MEM-0001 tech §12.2) — bars always stand on the left one. `null` or a missing value — no value
@@ -35,17 +35,19 @@ export function axisMax(series: ChartSeries[], stacked: boolean, count: number):
   return max;
 }
 
-const plain = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+const plain = (v: number, locale: string) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(v);
 
 /** A chart over time (FTR.NAB.MEM-0001 R26, R28, design §3.8; FTR.NAB.MEM-0003 design §3.6): bars, stacked bars and
  * lines in SVG, without a library. The width follows the box; a hover or the arrow keys show the values of a point;
  * the legend hides a series; the same numbers are a table for a screen reader. The table stays in the DOM and is
  * hidden visually by default: `table="toggle"` brings back the visible «Show as a table» button. */
-export function Chart({ x, series, stacked, height = 200, format = plain, ariaLabel, empty, table: tableView = "sr-only" }: {
+export function Chart({ x, series, stacked, height = 200, format, ariaLabel, empty, table: tableView = "sr-only" }: {
   x: string[]; series: ChartSeries[]; stacked?: boolean; height?: number;
   format?: (v: number) => string; ariaLabel: string; empty?: string; table?: "toggle" | "sr-only";
 }) {
   const t = useKitT();
+  const locale = useKitLocale();
+  const fmt = format ?? ((v: number) => plain(v, locale));
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
@@ -116,11 +118,11 @@ export function Chart({ x, series, stacked, height = 200, format = plain, ariaLa
             {lt.map((v) => (
               <g key={`l${v}`}>
                 <line className="chart-grid" x1={PAD.l} x2={PAD.l + iw} y1={Y(v, lt)} y2={Y(v, lt)} />
-                <text className="chart-ax" x={PAD.l - 6} y={Y(v, lt) + 3} textAnchor="end">{format(v)}</text>
+                <text className="chart-ax" x={PAD.l - 6} y={Y(v, lt) + 3} textAnchor="end">{fmt(v)}</text>
               </g>
             ))}
             {rt?.slice(1).map((v) => (
-              <text key={`r${v}`} className="chart-ax" x={PAD.l + iw + 6} y={Y(v, rt) + 3}>{format(v)}</text>
+              <text key={`r${v}`} className="chart-ax" x={PAD.l + iw + 6} y={Y(v, rt) + 3}>{fmt(v)}</text>
             ))}
             {x.map((label, i) => i % every === 0 && (
               <text key={`x${i}`} className="chart-ax" x={X(i)} y={h - 6} textAnchor="middle">{label}</text>
@@ -148,7 +150,7 @@ export function Chart({ x, series, stacked, height = 200, format = plain, ariaLa
           <div className="chart-tip" id={`${id}-tip`} role="status" style={{ left: tipLeft }}>
             <b>{x[at]}</b>
             {visible.map((s) => (
-              <div key={s.id}><i className={`g-c${s.color}`} />{s.label}: {s.values[at] == null ? "—" : format(s.values[at]!)}</div>
+              <div key={s.id}><i className={`g-c${s.color}`} />{s.label}: {s.values[at] == null ? "—" : fmt(s.values[at]!)}</div>
             ))}
           </div>
         )}
@@ -165,7 +167,7 @@ export function Chart({ x, series, stacked, height = 200, format = plain, ariaLa
             <thead><tr><th scope="col" />{series.map((s) => <th key={s.id} scope="col">{s.label}</th>)}</tr></thead>
             <tbody>
               {x.map((label, i) => (
-                <tr key={label + i}><th scope="row">{label}</th>{series.map((s) => <td key={s.id}>{s.values[i] == null ? "—" : format(s.values[i]!)}</td>)}</tr>
+                <tr key={label + i}><th scope="row">{label}</th>{series.map((s) => <td key={s.id}>{s.values[i] == null ? "—" : fmt(s.values[i]!)}</td>)}</tr>
               ))}
             </tbody>
           </table>

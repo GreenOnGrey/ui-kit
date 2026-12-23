@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import * as echarts from "echarts";
+import { useKitLocale } from "../i18n";
 
 /** FTR.NAB.DSH-0002 R17: unified dataviz chart spec shared by dashboards, chat cards and statistics. */
 export type DatavizType = "bar" | "stacked_bar" | "percent_stacked_bar" | "line" | "area" | "stacked_area" | "pie" | "scatter" | "kpi" | "candlestick" | "waterfall";
@@ -47,6 +48,8 @@ export interface DatavizChartProps {
   height?: number;
   /** Fill the height of the parent instead of a fixed pixel height. */
   fill?: boolean;
+  /** BCP 47 locale of the numbers; defaults to the locale of the kit and the page. */
+  locale?: string;
   ariaLabel: string;
   empty?: ReactNode;
 }
@@ -75,8 +78,22 @@ function chartTheme(el: HTMLElement) {
 
 const finiteShareValue = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, v) : 0);
 
+/** Formats a chart number with the decimal separator and digit grouping of the active locale. */
+export function formatChartNumber(value: number, locale: string, maximumFractionDigits = 2): string {
+  if (!Number.isFinite(value)) return "—";
+  return new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value);
+}
+
+function formatChartValue(value: unknown, locale: string): string {
+  if (Array.isArray(value)) return value.map((v) => formatChartValue(v, locale)).join(", ");
+  if (typeof value === "number") return formatChartNumber(value, locale);
+  return value == null ? "—" : String(value);
+}
+
 /** Interactive ECharts chart; follows the container width and the product theme tokens. */
-export function DatavizChart({ type, data, spec, height = 220, fill, ariaLabel, empty }: DatavizChartProps) {
+export function DatavizChart({ type, data, spec, height = 220, fill, locale: localeOverride, ariaLabel, empty }: DatavizChartProps) {
+  const kitLocale = useKitLocale();
+  const locale = localeOverride || kitLocale;
   const box = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<ReturnType<typeof chartTheme> | null>(null);
   const hasData = !!data && ((data.labels?.length ?? 0) > 0 || (data.series?.length ?? 0) > 0 || data.value !== undefined);
@@ -120,11 +137,15 @@ export function DatavizChart({ type, data, spec, height = 220, fill, ariaLabel, 
     const axisLabel = { color: theme.muted, fontFamily: theme.font, fontSize: 10 };
     const axisLine = { lineStyle: { color: theme.border } };
     const splitLine = { lineStyle: { color: theme.border } };
+    const valueAxisLabel = { ...axisLabel, formatter: (value: number | string) => formatChartNumber(Number(value), locale) };
+    const tooltipValue = (value: unknown) => formatChartValue(value, locale);
+    const tooltipPercent = (value: unknown) => `${formatChartNumber(Number(value), locale, 1)}%`;
     if (type === "pie") {
       chart.setOption({
         animation,
         textStyle: { color: theme.muted, fontFamily: theme.font },
-        tooltip: { ...tooltip, trigger: "item", formatter: "{b}: {c} ({d}%)" },
+        tooltip: { ...tooltip, trigger: "item", formatter: (p: { name?: string; value?: unknown; percent?: number }) =>
+          `${p.name ?? ""}: ${formatChartValue(p.value, locale)} (${formatChartNumber(p.percent ?? 0, locale, 1)}%)` },
         legend: { ...legend, left: "center" },
         series: [{
           type: "pie",
@@ -169,11 +190,11 @@ export function DatavizChart({ type, data, spec, height = 220, fill, ariaLabel, 
           const i = ps[0]?.dataIndex ?? 0;
           const isTotal = typeof data.total === "number" && i === deltas.length - 1;
           const val = isTotal ? data.total : deltas[i];
-          return `${labels2[i] ?? ""}: ${val}`;
+          return `${labels2[i] ?? ""}: ${val == null ? "—" : formatChartNumber(val, locale)}`;
         } },
         grid: { left: 56, right: 24, top: 20, bottom: 48 },
         xAxis: { type: "category", data: labels2, axisLabel, axisLine, axisTick: { show: false } },
-        yAxis: { type: "value", axisLabel, splitLine },
+        yAxis: { type: "value", axisLabel: valueAxisLabel, splitLine },
         series: [
           { name: "base", type: "bar", stack: "wf", silent: true, data: base, barMaxWidth: 46 },
           { name: series[0]?.name ?? "Change", type: "bar", stack: "wf", data: bars, barMaxWidth: 46 },
@@ -183,11 +204,11 @@ export function DatavizChart({ type, data, spec, height = 220, fill, ariaLabel, 
       chart.setOption({
         animation,
         textStyle: { color: theme.muted, fontFamily: theme.font },
-        tooltip: { ...tooltip, trigger: "axis" },
+        tooltip: { ...tooltip, trigger: "axis", valueFormatter: tooltipValue },
         legend,
         grid: { left: 56, right: 24, top: 20, bottom: 48 },
         xAxis: { type: "category", data: labels, axisLabel, axisLine, axisTick: { show: false } },
-        yAxis: { type: "value", scale: true, axisLabel, splitLine },
+        yAxis: { type: "value", scale: true, axisLabel: valueAxisLabel, splitLine },
         series: series.map((s) => ({
           name: s.name ?? "OHLC",
           type: "candlestick",
@@ -209,15 +230,15 @@ export function DatavizChart({ type, data, spec, height = 220, fill, ariaLabel, 
         animation,
         color: palette,
         textStyle: { color: theme.muted, fontFamily: theme.font },
-        tooltip: { ...tooltip, trigger: "axis", ...(percent ? { valueFormatter: (v: unknown) => `${Number(v).toFixed(1)}%` } : {}) },
+        tooltip: { ...tooltip, trigger: "axis", valueFormatter: percent ? tooltipPercent : tooltipValue },
         legend,
         grid: { left: 48, right: 24, top: 20, bottom: 48 },
         xAxis: type === "scatter"
-          ? { type: "value", name: spec?.xAxis ?? "", axisLabel, axisLine, splitLine }
+          ? { type: "value", name: spec?.xAxis ?? "", axisLabel: valueAxisLabel, axisLine, splitLine }
           : { type: "category", data: labels, axisLabel, axisLine, axisTick: { show: false } },
         yAxis: percent
-          ? { type: "value", name: spec?.yAxis ?? "", min: 0, max: 100, interval: 25, axisLabel: { ...axisLabel, formatter: "{value}%" }, splitLine }
-          : { type: "value", name: spec?.yAxis ?? "", axisLabel, splitLine },
+          ? { type: "value", name: spec?.yAxis ?? "", min: 0, max: 100, interval: 25, axisLabel: { ...axisLabel, formatter: (value: number | string) => `${formatChartNumber(Number(value), locale)}%` }, splitLine }
+          : { type: "value", name: spec?.yAxis ?? "", axisLabel: valueAxisLabel, splitLine },
         series: series.map((s, i) => ({
           name: s.name ?? `Series ${i + 1}`,
           type: kind,
@@ -235,7 +256,7 @@ export function DatavizChart({ type, data, spec, height = 220, fill, ariaLabel, 
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => chart.resize()) : null;
     ro?.observe(el);
     return () => { ro?.disconnect(); chart.dispose(); };
-  }, [type, data, spec, hasData, theme]);
+  }, [type, data, spec, hasData, theme, locale]);
   if (type === "kpi") {
     return <KpiCard value={data?.value ?? "—"} delta={data?.delta} label={ariaLabel} height={fill ? undefined : height} fill={fill} />;
   }

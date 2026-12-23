@@ -4,6 +4,12 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.44.0
+
+`DatavizChart` formats the numbers of axes, tooltips, shares and OHLC values with the decimal separator and grouping
+of the locale of the kit (or the `locale` prop), so a Russian page shows `0,03` instead of `0.03` and no raw
+floating-point tails. The `Chart` component uses the same locale for its default number format.
+
 ## 1.43.0
 
 The `Select` field always uses the primary text colour for its selected value, even inside a muted form or field container, instead of inheriting the container's secondary grey colour (FTR.NAB.CMN-0005 R24). The new `Field` component renders a form field with the kit label, optional hint/error and the shared `.field` styles, so products do not duplicate form field markup or CSS; it supports grouped labels, grid styling and flush spacing, and `Select` accepts an `id` for label association. The showcase Forms section shows the component.
