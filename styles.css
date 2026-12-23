@@ -1049,7 +1049,11 @@ svg.dimmed .g-e.dashed.hl path:first-child {
 .field {
   margin-bottom: 14px;
 }
-.field > label {
+.field.flush {
+  margin-bottom: 0;
+}
+.field > label,
+.field > .field-label {
   display: block;
   font-size: 13px;
   font-weight: 500;
@@ -1079,6 +1083,7 @@ svg.dimmed .g-e.dashed.hl path:first-child {
   height: var(--ctl-h, var(--ctl-l));
   padding: 0 10px 0 12px;
   background: var(--surface);
+  color: var(--text);
   text-align: left;
 }
 .select-btn .i {
