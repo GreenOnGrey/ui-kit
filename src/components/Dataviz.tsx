@@ -95,6 +95,8 @@ export function DatavizChart({ type, data, spec, height = 220, fill, locale: loc
   const kitLocale = useKitLocale();
   const locale = localeOverride || kitLocale;
   const box = useRef<HTMLDivElement>(null);
+  // FTR.NAB.DSH-0002 R17: a hidden series stays hidden when the chart is re-created after a data refresh.
+  const legendSelected = useRef<Record<string, boolean>>({});
   const [theme, setTheme] = useState<ReturnType<typeof chartTheme> | null>(null);
   const hasData = !!data && ((data.labels?.length ?? 0) > 0 || (data.series?.length ?? 0) > 0 || data.value !== undefined);
   // The theme of the product can change without this component rendering again.
@@ -111,6 +113,10 @@ export function DatavizChart({ type, data, spec, height = 220, fill, locale: loc
     const el = box.current;
     if (!el || !data || !hasData || type === "kpi" || !theme) return;
     const chart = echarts.init(el, undefined, { renderer: "svg" });
+    chart.on("legendselectchanged", (raw: unknown) => {
+      const ev = raw as { selected?: Record<string, boolean> };
+      if (ev.selected) legendSelected.current = { ...ev.selected };
+    });
     const animation = !prefersReducedMotion();
     const labels = data.labels ?? [];
     const series = data.series ?? [];
@@ -133,6 +139,7 @@ export function DatavizChart({ type, data, spec, height = 220, fill, locale: loc
       pageTextStyle: { color: theme.text2, fontFamily: theme.font, fontSize: 12 },
       pageIconColor: theme.text2,
       pageIconInactiveColor: theme.muted,
+      ...(Object.keys(legendSelected.current).length ? { selected: { ...legendSelected.current } } : {}),
     };
     const axisLabel = { color: theme.muted, fontFamily: theme.font, fontSize: 10 };
     const axisLine = { lineStyle: { color: theme.border } };
