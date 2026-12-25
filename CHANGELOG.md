@@ -4,6 +4,12 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.46.0
+
+`DatavizChart` draws the waterfall starting bar and final total in the primary palette colour, while positive
+deltas stay green and negative deltas red. A final value equal to the running sum is treated as the total when no
+explicit `total` is given, so factor-analysis waterfalls no longer double the last bar (FTR.NAB.DSH-0002 R17).
+
 ## 1.45.0
 
 `DatavizChart` keeps the legend selection across data refreshes: hiding a series with a legend click no longer

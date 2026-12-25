@@ -28,7 +28,7 @@ export interface DatavizData {
   series?: DatavizSeries[];
   value?: string | number;
   delta?: string;
-  /** Waterfall: optional total label/value appended after the deltas. */
+  /** Waterfall: optional absolute total appended after the deltas; without it a final value equal to the running sum is treated as the total. */
   totalLabel?: string;
   total?: number;
 }
@@ -88,6 +88,96 @@ function formatChartValue(value: unknown, locale: string): string {
   if (Array.isArray(value)) return value.map((v) => formatChartValue(v, locale)).join(", ");
   if (typeof value === "number") return formatChartNumber(value, locale);
   return value == null ? "—" : String(value);
+}
+
+export type WaterfallKind = "base" | "delta" | "total";
+
+export interface WaterfallStep {
+  label: string;
+  /** Signed delta for a change, absolute value for the starting bar and the total. */
+  amount: number;
+  base: number;
+  height: number;
+  color: string;
+  kind: WaterfallKind;
+}
+
+function sameAmount(a: number, b: number) {
+  return Math.abs(a - b) <= Math.max(0.005, Math.max(Math.abs(a), Math.abs(b)) * 1e-6);
+}
+
+/** FTR.NAB.DSH-0002 R17: a waterfall starts with the base bar, continues with signed
+ * deltas and ends with an absolute total. A final value equal to the running sum is
+ * treated as that total when no explicit total is given. */
+export function buildWaterfallSteps(
+  labels: string[],
+  values: number[],
+  total?: number,
+  totalLabel?: string,
+  palette: string[] = PALETTE,
+): WaterfallStep[] {
+  if (!values.length) return [];
+  const endpoint = palette[0] ?? PALETTE[0];
+  const positive = "#12A876";
+  const negative = "#C8333F";
+  const hasTotal = typeof total === "number" && Number.isFinite(total);
+  const sumBeforeLast = values.slice(0, -1).reduce((sum, v) => sum + v, 0);
+  const last = values[values.length - 1]!;
+  const lastMatchesSum = values.length >= 2 && sameAmount(last, sumBeforeLast);
+  const lastIsTotal = values.length >= 3 && lastMatchesSum;
+  const consumedTotal = hasTotal && lastMatchesSum && sameAmount(last, total);
+  const endsWithTotal = hasTotal ? consumedTotal : lastIsTotal;
+  const steps: WaterfallStep[] = [];
+  const limit = endsWithTotal ? values.length - 1 : values.length;
+  let cumulative = 0;
+
+  for (let i = 0; i < limit; i += 1) {
+    const value = values[i]!;
+    if (i === 0) {
+      steps.push({
+        label: labels[i] ?? "",
+        amount: value,
+        base: Math.min(0, value),
+        height: Math.abs(value),
+        color: endpoint,
+        kind: "base",
+      });
+      cumulative = value;
+      continue;
+    }
+    const next = cumulative + value;
+    steps.push({
+      label: labels[i] ?? "",
+      amount: value,
+      base: Math.min(cumulative, next),
+      height: Math.abs(value),
+      color: value >= 0 ? positive : negative,
+      kind: "delta",
+    });
+    cumulative = next;
+  }
+
+  if (hasTotal) {
+    const label = consumedTotal ? (totalLabel || labels[labels.length - 1]) : (totalLabel || "Total");
+    steps.push({
+      label: label || "Total",
+      amount: total,
+      base: Math.min(0, total),
+      height: Math.abs(total),
+      color: endpoint,
+      kind: "total",
+    });
+  } else if (lastIsTotal) {
+    steps.push({
+      label: labels[labels.length - 1] ?? "",
+      amount: last,
+      base: Math.min(0, last),
+      height: Math.abs(last),
+      color: endpoint,
+      kind: "total",
+    });
+  }
+  return steps;
 }
 
 /** Interactive ECharts chart; follows the container width and the product theme tokens. */
@@ -167,40 +257,19 @@ export function DatavizChart({ type, data, spec, height = 220, fill, locale: loc
       });
     } else if (type === "waterfall") {
       const raw = (series[0]?.values ?? []).map((v) => (typeof v === "number" ? v : 0));
-      const labels2 = [...labels];
-      const deltas = [...raw];
-      if (typeof data.total === "number") {
-        labels2.push(data.totalLabel ?? "Total");
-        deltas.push(0);
-      }
-      let cum = 0;
-      const base: { value: number; itemStyle: { color: string } }[] = [];
-      const bars: { value: number; itemStyle: { color: string } }[] = [];
-      deltas.forEach((v, i) => {
-        if (typeof data.total === "number" && i === deltas.length - 1) {
-          base.push({ value: 0, itemStyle: { color: "transparent" } });
-          bars.push({ value: data.total, itemStyle: { color: palette[0] } });
-          cum = data.total;
-          return;
-        }
-        const next = cum + v;
-        const b = Math.min(cum, next);
-        const h = Math.abs(v);
-        base.push({ value: b, itemStyle: { color: "transparent" } });
-        bars.push({ value: h, itemStyle: { color: v >= 0 ? "#12A876" : "#C8333F" } });
-        cum = next;
-      });
+      const steps = buildWaterfallSteps(labels, raw, data.total, data.totalLabel, palette);
+      const base = steps.map((s) => ({ value: s.base, itemStyle: { color: "transparent" } }));
+      const bars = steps.map((s) => ({ value: s.height, itemStyle: { color: s.color } }));
       chart.setOption({
         animation,
         textStyle: { color: theme.muted, fontFamily: theme.font },
         tooltip: { ...tooltip, trigger: "axis", formatter: (ps: { dataIndex: number }[]) => {
           const i = ps[0]?.dataIndex ?? 0;
-          const isTotal = typeof data.total === "number" && i === deltas.length - 1;
-          const val = isTotal ? data.total : deltas[i];
-          return `${labels2[i] ?? ""}: ${val == null ? "—" : formatChartNumber(val, locale)}`;
+          const step = steps[i];
+          return `${step?.label ?? ""}: ${step ? formatChartNumber(step.amount, locale) : "—"}`;
         } },
         grid: { left: 56, right: 24, top: 20, bottom: 48 },
-        xAxis: { type: "category", data: labels2, axisLabel, axisLine, axisTick: { show: false } },
+        xAxis: { type: "category", data: steps.map((s) => s.label), axisLabel, axisLine, axisTick: { show: false } },
         yAxis: { type: "value", axisLabel: valueAxisLabel, splitLine },
         series: [
           { name: "base", type: "bar", stack: "wf", silent: true, data: base, barMaxWidth: 46 },

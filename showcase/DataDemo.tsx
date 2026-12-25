@@ -100,8 +100,8 @@ const CANDLES = [
   { open: 117, high: 129, low: 116, close: 126 },
   { open: 126, high: 131, low: 119, close: 121 },
 ];
-const WATERFALL_LABELS = ["Base", "Volume", "Price", "Mix", "Costs"];
-const WATERFALL_VALUES = [100, 24, -18, 12, -9];
+const WATERFALL_LABELS = ["Base", "Volume", "Price", "Mix", "Costs", "Total"];
+const WATERFALL_VALUES = [100, 24, -18, 12, -9, 109];
 const SAMPLE_SERIES = [
   { name: "Plan", values: [48, 56, 61, 70, 74, 82] },
   { name: "Fact", values: [45, 58, 66, 68, 79, 86] },
@@ -126,7 +126,7 @@ export function DatavizDemo() {
       <div style={cell}><div className="small muted">scatter</div><DatavizChart type="scatter" data={{ series: SCATTER_SERIES }} ariaLabel="Scatter chart" height={chartHeight} /></div>
       <div style={cell}><div className="small muted">kpi</div><KpiCard value="12,7 млн ₽" delta="+3,1 %" label="Revenue KPI" height={chartHeight} /></div>
       <div style={cell}><div className="small muted">candlestick</div><DatavizChart type="candlestick" data={{ labels: MONTHS, series: CANDLE_SERIES }} ariaLabel="Candlestick chart" height={chartHeight} /></div>
-      <div style={cell}><div className="small muted">waterfall</div><DatavizChart type="waterfall" data={{ labels: WATERFALL_LABELS, series: [{ name: "Contribution", values: WATERFALL_VALUES }], totalLabel: "Total", total: 109 }} ariaLabel="Waterfall chart" height={chartHeight} /></div>
+      <div style={cell}><div className="small muted">waterfall</div><DatavizChart type="waterfall" data={{ labels: WATERFALL_LABELS, series: [{ name: "Contribution", values: WATERFALL_VALUES }] }} ariaLabel="Waterfall chart" height={chartHeight} /></div>
       <div style={cell}><div className="small muted">No data</div><DatavizChart type="pie" data={null} ariaLabel="Empty pie" empty="No data" height={chartHeight} /></div>
     </div>
   );
