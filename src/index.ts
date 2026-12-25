@@ -10,6 +10,6 @@ export { Graph, neighbours, type GraphNode, type GraphEdge, type GraphSelection,
 export { Chart, type ChartSeries } from "./components/Chart";
 export { DatavizChart, KpiCard, DashboardGrid, type DatavizChartProps, type DatavizData, type DatavizSpec, type DatavizType, type DatavizSeries, type DatavizPoint, type CandlestickPoint, type DashboardGridItem, type DashboardGridProps } from "./components/Dataviz";
 export { Combobox, type ComboItem } from "./components/Combobox";
-export { FileTree, formatBytes, formatTreeDate, type FileTreeItem, type FileTreeProps } from "./components/FileTree";
+export { FileTree, FileRow, formatBytes, formatTreeDate, type FileTreeItem, type FileTreeProps, type FileTreeRowState, type FileRowProps } from "./components/FileTree";
 export { Modal, SidePanel, ToastProvider, useToast, Avatar, Switch, Empty, Loading, useOutside, type ToastSpec } from "./components/ui";
 export { UIKIT_NS } from "./i18n";
