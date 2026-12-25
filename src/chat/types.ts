@@ -189,6 +189,8 @@ export interface ConversationListProps {
   onClose(): void;
   /** Rejects with an Error whose message is shown in the dialog. */
   onCreate?(title: string): Promise<void>;
+  /** Host slot rendered after the main conversation and before the topics list (FTR.NAB.PLG-0001 R2). */
+  beforeTopics?: ReactNode;
 }
 
 /** A cell of a sheet: the value as shown (`v`), its number (`n`) or a formula without a value (`f`). */

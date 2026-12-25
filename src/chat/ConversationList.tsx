@@ -8,7 +8,7 @@ import type { ChatConversation, ConversationListProps } from "./types";
  * §6.2). In a wide place the list stands left of the messages; on a phone and in
  * a narrow place it lies over them while open and closes by a pick, a tap
  * beside it or Escape. */
-export function ConversationList({ conversations, currentId, open, onPick, onClose, onCreate }: ConversationListProps) {
+export function ConversationList({ conversations, currentId, open, onPick, onClose, onCreate, beforeTopics }: ConversationListProps) {
   const t = useKitT();
   const [creating, setCreating] = useState(false);
   useEffect(() => {
@@ -40,6 +40,7 @@ export function ConversationList({ conversations, currentId, open, onPick, onClo
         )}
         <div className="h">{t("chat.conversation")}</div>
         {inGroup("main").map(item)}
+        {beforeTopics}
         <div className="h">{t("chat.topics")}</div>
         {topics.length === 0 && <div className="small muted" style={{ padding: "0 10px" }}>{t("chat.noTopics")}</div>}
         {topics.map(item)}
