@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useKitT } from "../i18n";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 import { Loading } from "./ui";
 
 /** One row of the tree: a file or a folder. `path` is the key of the row and the argument of `load`. */
@@ -31,12 +31,67 @@ export interface FileTreeProps {
   load: (path: string) => Promise<FileTreeItem[]>;
   /** The actions of a row, rightmost. The kit adds the lock of a `readOnly` row itself. */
   actions?: (item: FileTreeItem) => ReactNode;
+  /** Replaces the default `FileRow` of a file or folder; the kit still loads levels and manages expansion. */
+  row?: (item: FileTreeItem, row: FileTreeRowState) => ReactNode;
   /** What an empty level shows. */
   empty?: ReactNode;
   /** The text of a failed level; the retry button follows it. */
   error?: (e: unknown) => ReactNode;
   /** A new value clears the loaded levels and loads the root again — after a removal or an upload. */
   reloadKey?: unknown;
+}
+
+export interface FileTreeRowState {
+  depth: number;
+  expanded: boolean;
+  toggle: () => void;
+  actions?: ReactNode;
+  readOnly: boolean;
+}
+
+export interface FileRowProps {
+  /** Name shown in the row. */
+  name: ReactNode;
+  /** Full path, shown as the title of the name and used for the accessible name of the toggle. */
+  path?: string;
+  icon?: IconName;
+  isDir?: boolean;
+  expanded?: boolean;
+  onToggle?: () => void;
+  /** Nesting level; shifts the name to the right by 18 px per level. */
+  depth?: number;
+  size?: ReactNode;
+  files?: ReactNode;
+  modifiedAt?: ReactNode;
+  badges?: ReactNode;
+  actions?: ReactNode;
+  readOnly?: boolean;
+}
+
+/** A row of a file or folder shared by file trees and file lists (FTR.NAB.CMN-0005 R28). */
+export function FileRow({
+  name, path, icon, isDir = false, expanded = false, onToggle, depth = 0,
+  size, files, modifiedAt, badges, actions, readOnly = false,
+}: FileRowProps) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: COLUMNS, gap: 8, alignItems: "center", padding: "6px 14px", borderTop: "1px solid var(--border)" }}>
+      <button className="iconbtn" style={{ width: 24, height: 24, color: "var(--muted)" }}
+        aria-expanded={isDir ? expanded : undefined} aria-label={path ?? (typeof name === "string" ? name : undefined)}
+        disabled={!isDir} onClick={onToggle}>
+        {isDir ? (expanded ? "▾" : "▸") : ""}
+      </button>
+      <span className="mono" style={{ paddingLeft: depth * 18, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={path}>
+        <Icon name={icon ?? (isDir ? "box" : "files")} size={14} /> {name} {badges}
+      </span>
+      <span className="small muted" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{size}</span>
+      <span className="small muted" style={{ textAlign: "right" }}>{files}</span>
+      <span className="small muted" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{modifiedAt}</span>
+      <span className="row" style={{ justifyContent: "flex-end", gap: 2, flexWrap: "nowrap" }}>
+        {actions}
+        {readOnly && <Icon name="lock" size={14} />}
+      </span>
+    </div>
+  );
 }
 
 const SIZE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte"] as const;
@@ -63,7 +118,7 @@ const COLUMNS = "56px minmax(160px,1fr) 90px 70px 160px 110px";
 
 type Level = { items?: FileTreeItem[]; error?: unknown; loading?: boolean };
 
-export function FileTree({ root = "", load, actions, empty, error, reloadKey }: FileTreeProps) {
+export function FileTree({ root = "", load, actions, row, empty, error, reloadKey }: FileTreeProps) {
   const t = useKitT();
   const { i18n } = useTranslation();
   const lng = i18n.language;
@@ -117,25 +172,21 @@ export function FileTree({ root = "", load, actions, empty, error, reloadKey }: 
     if (items.length === 0) return <div className="emptypad">{empty}</div>;
     return items.map((item) => {
       const expanded = item.isDir && open.has(item.path);
+      const toggleRow = () => toggle(item);
+      const rowActions = actions?.(item);
+      const rowNode = row ? row(item, { depth, expanded, toggle: toggleRow, actions: rowActions, readOnly: Boolean(item.readOnly) }) : (
+        <FileRow
+          name={item.name} path={item.path} isDir={item.isDir} expanded={expanded}
+          onToggle={toggleRow} depth={depth}
+          size={formatBytes(item.size, lng)}
+          files={item.isDir ? item.files ?? 0 : "—"}
+          modifiedAt={formatTreeDate(item.modifiedAt, lng)}
+          actions={rowActions} readOnly={item.readOnly}
+        />
+      );
       return (
         <Fragment key={item.path}>
-          <div style={{ display: "grid", gridTemplateColumns: COLUMNS, gap: 8, alignItems: "center", padding: "6px 14px", borderTop: "1px solid var(--border)" }}>
-            <button className="iconbtn" style={{ width: 24, height: 24, color: "var(--muted)" }}
-              aria-expanded={item.isDir ? expanded : undefined} aria-label={item.name}
-              disabled={!item.isDir} onClick={() => toggle(item)}>
-              {item.isDir ? (expanded ? "▾" : "▸") : ""}
-            </button>
-            <span className="mono" style={{ paddingLeft: depth * 18, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={item.path}>
-              <Icon name={item.isDir ? "box" : "files"} size={14} /> {item.name}
-            </span>
-            <span className="small muted" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{formatBytes(item.size, lng)}</span>
-            <span className="small muted" style={{ textAlign: "right" }}>{item.isDir ? item.files ?? 0 : "—"}</span>
-            <span className="small muted" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{formatTreeDate(item.modifiedAt, lng)}</span>
-            <span className="row" style={{ justifyContent: "flex-end", gap: 2, flexWrap: "nowrap" }}>
-              {actions?.(item)}
-              {item.readOnly && <Icon name="lock" size={14} />}
-            </span>
-          </div>
+          {rowNode}
           {expanded && renderLevel(item.path, depth + 1)}
         </Fragment>
       );

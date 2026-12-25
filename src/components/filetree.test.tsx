@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { html } from "../testing";
-import { FileTree, formatBytes, formatTreeDate } from "./FileTree";
+import { FileRow, FileTree, formatBytes, formatTreeDate } from "./FileTree";
 
 describe("FileTree (R28)", () => {
   it("words a size in the unit it belongs to", () => {
@@ -21,5 +21,16 @@ describe("FileTree (R28)", () => {
   it("shows the loading line before the first level arrives", () => {
     const out = html(<FileTree load={() => new Promise(() => {})} />);
     expect(out).toContain("Loading…");
+  });
+
+  it("renders a shared file row with badges, actions and lock", () => {
+    const out = html(<FileRow name="q4.xlsx" path="reports/q4.xlsx" isDir={false} depth={1}
+      size="1.8 MB" files="—" modifiedAt="today" badges={<span>local</span>}
+      actions={<button>download</button>} readOnly />);
+    expect(out).toContain("q4.xlsx");
+    expect(out).toContain("local");
+    expect(out).toContain("download");
+    expect(out).toContain("padding-left:18px");
+    expect(out).toContain("aria-label=\"reports/q4.xlsx\"");
   });
 });

@@ -4,6 +4,12 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.47.0
+
+`FileRow` and the `row` prop of `FileTree` (FTR.NAB.CMN-0005 R28, FTR.NAB.PRJ-0001 R8): a product can reuse
+the file row with an icon, name, path, size, badges, actions and lock, and can replace the default row in
+`FileTree` without reimplementing lazy loading and nested levels.
+
 ## 1.46.0
 
 `DatavizChart` draws the waterfall starting bar and final total in the primary palette colour, while positive
