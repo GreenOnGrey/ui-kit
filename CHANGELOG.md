@@ -4,6 +4,11 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.49.0
+
+`FileRow` gives the date column 180 px and the actions column 152 px so a long date and four action icons do not
+overlap in Space and projects (FTR.NAB.CMN-0005 R24, R28; FTR.NAB.PRJ-0001 R8).
+
 ## 1.48.0
 
 The `folder` icon for project and directory affordances. `FileRow` uses a compact grid: the toggle column is
