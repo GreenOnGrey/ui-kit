@@ -114,7 +114,7 @@ export function formatTreeDate(iso: string | undefined, lng: string): string {
 }
 
 /** The columns of a row: the toggle, the name, the size, the count, the date and the actions. */
-const COLUMNS = "24px minmax(0,1fr) 84px 44px 150px 104px";
+const COLUMNS = "24px minmax(0,1fr) 84px 44px 180px 152px";
 
 type Level = { items?: FileTreeItem[]; error?: unknown; loading?: boolean };
 
