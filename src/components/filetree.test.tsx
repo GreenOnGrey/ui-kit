@@ -32,5 +32,6 @@ describe("FileTree (R28)", () => {
     expect(out).toContain("download");
     expect(out).toContain("padding-left:18px");
     expect(out).toContain("aria-label=\"reports/q4.xlsx\"");
+    expect(out).toContain("grid-template-columns:24px minmax(0,1fr) 84px 44px 150px 104px");
   });
 });

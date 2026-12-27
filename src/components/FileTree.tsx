@@ -74,19 +74,19 @@ export function FileRow({
   size, files, modifiedAt, badges, actions, readOnly = false,
 }: FileRowProps) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: COLUMNS, gap: 8, alignItems: "center", padding: "6px 14px", borderTop: "1px solid var(--border)" }}>
-      <button className="iconbtn" style={{ width: 24, height: 24, color: "var(--muted)" }}
+    <div style={{ display: "grid", gridTemplateColumns: COLUMNS, gap: 8, alignItems: "center", padding: "6px 12px", borderTop: "1px solid var(--border)" }}>
+      <button className="iconbtn" style={{ width: 20, height: 20, padding: 0, color: "var(--muted)" }}
         aria-expanded={isDir ? expanded : undefined} aria-label={path ?? (typeof name === "string" ? name : undefined)}
         disabled={!isDir} onClick={onToggle}>
         {isDir ? (expanded ? "▾" : "▸") : ""}
       </button>
-      <span className="mono" style={{ paddingLeft: depth * 18, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={path}>
+      <span className="mono" style={{ paddingLeft: depth * 18, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }} title={path}>
         <Icon name={icon ?? (isDir ? "box" : "files")} size={14} /> {name} {badges}
       </span>
-      <span className="small muted" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{size}</span>
-      <span className="small muted" style={{ textAlign: "right" }}>{files}</span>
-      <span className="small muted" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{modifiedAt}</span>
-      <span className="row" style={{ justifyContent: "flex-end", gap: 2, flexWrap: "nowrap" }}>
+      <span className="small muted" style={{ textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{size}</span>
+      <span className="small muted" style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{files}</span>
+      <span className="small muted" style={{ textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{modifiedAt}</span>
+      <span className="row" style={{ justifyContent: "flex-end", gap: 2, flexWrap: "nowrap", minWidth: 0 }}>
         {actions}
         {readOnly && <Icon name="lock" size={14} />}
       </span>
@@ -114,7 +114,7 @@ export function formatTreeDate(iso: string | undefined, lng: string): string {
 }
 
 /** The columns of a row: the toggle, the name, the size, the count, the date and the actions. */
-const COLUMNS = "56px minmax(160px,1fr) 90px 70px 160px 110px";
+const COLUMNS = "24px minmax(0,1fr) 84px 44px 150px 104px";
 
 type Level = { items?: FileTreeItem[]; error?: unknown; loading?: boolean };
 

@@ -4,6 +4,12 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.48.0
+
+The `folder` icon for project and directory affordances. `FileRow` uses a compact grid: the toggle column is
+24 px instead of 56 px, the name starts closer to the left edge, and the size, file count, date and actions
+columns have stable widths in every tree of Space and projects (FTR.NAB.CMN-0005 R24, R28; FTR.NAB.PRJ-0001 R8).
+
 ## 1.47.0
 
 `FileRow` and the `row` prop of `FileTree` (FTR.NAB.CMN-0005 R28, FTR.NAB.PRJ-0001 R8): a product can reuse
