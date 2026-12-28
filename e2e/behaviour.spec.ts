@@ -96,6 +96,22 @@ test("CMP-05 the menu closes by Escape and by a click outside", async ({ page })
   await expect(page.locator(".menu")).toHaveCount(0);
 });
 
+test("CMP-19 Checkbox toggles by click and keyboard and shows its disabled state", async ({ page }) => {
+  const s = await openSection(page, "forms");
+  const box = s.getByRole("checkbox", { name: "Always remember" });
+  await expect(box).toBeChecked();
+  await box.click();
+  await expect(box).not.toBeChecked();
+  await box.focus();
+  await page.keyboard.press("Space");
+  await expect(box).toBeChecked();
+  const unchecked = s.getByRole("checkbox", { name: "Unchecked" });
+  await expect(unchecked).not.toBeChecked();
+  await unchecked.click();
+  await expect(unchecked).toBeChecked();
+  await expect(s.getByRole("checkbox", { name: "Unavailable" })).toBeDisabled();
+});
+
 test("CMP-13b a select near the bottom of the window opens upward inside it", async ({ page }) => {
   const s = await openSection(page, "forms");
   const button = s.getByRole("button", { name: "Time zone" });

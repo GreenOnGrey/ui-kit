@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { html } from "../testing";
 import { ICON_NAMES } from "./Icon";
 import { Markdown } from "./Markdown";
-import { Avatar, Loading, Switch, initials } from "./ui";
+import { Avatar, Checkbox, Loading, Switch, initials } from "./ui";
 import { Button, IconButton } from "./Button";
 import { Field } from "./Field";
 import { Tabs } from "./Tabs";
@@ -90,6 +90,14 @@ describe("controls", () => {
 
   it("CMP-03 Switch is a switch with its state", () => {
     expect(html(<Switch on onChange={() => {}} label="Voice" />)).toContain('role="switch" aria-checked="true"');
+  });
+
+  it("CMP-19 Checkbox is a labelled checkbox with its state", () => {
+    const out = html(<Checkbox checked onChange={() => {}} label="Always remember" />);
+    expect(out).toContain('<label class="checkbox"><input type="checkbox" checked=""/>Always remember</label>');
+    const disabled = html(<Checkbox checked={false} onChange={() => {}} label="Unavailable" disabled />);
+    expect(disabled).toContain('class="checkbox disabled"');
+    expect(disabled).toContain('disabled=""');
   });
 
   it("CMP-04 Tabs mark the chosen tab", () => {

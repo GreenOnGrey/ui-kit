@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import {
-  Avatar, Button, Empty, Field, GitHubIcon, Icon, IconButton, Loading, Markdown, Menu, Modal, Select, SidePanel, Switch, Tabs, TopBar, useToast,
+  Avatar, Button, Checkbox, Empty, Field, GitHubIcon, Icon, IconButton, Loading, Markdown, Menu, Modal, Select, SidePanel, Switch, Tabs, TopBar, useToast,
   type LinkComponent,
 } from "../src";
 import { ICON_NAMES } from "../src/components/Icon";
@@ -142,6 +142,7 @@ function Sections() {
         <Example label="Field: label, control, hint, error and grouped choices share one form style"><FieldDemo /></Example>
         <Example label="Select: a list drawn by the kit, in the theme; the arrows, Enter and Escape"><SelectDemo /></Example>
         <Example label="Switch"><SwitchDemo /></Example>
+        <Example label="Checkbox"><CheckboxDemo /></Example>
         <Example label="Search"><form className="search" role="search" style={{ maxWidth: 320 }}><Icon name="search" /><input placeholder="Search" aria-label="Search" /></form></Example>
         <Example label="A row of controls: the search, a field, a selection, a button and a segment are one height (R27)">
           <div className="ctlrow">
@@ -426,6 +427,12 @@ function Icons() {
 function SwitchDemo() {
   const [on, setOn] = useState(true);
   return <div className="row"><Switch on={on} onChange={setOn} label="Voice input" /><Switch on={false} onChange={() => {}} label="Unavailable" disabled /></div>;
+}
+
+function CheckboxDemo() {
+  const [on, setOn] = useState(true);
+  const [plain, setPlain] = useState(false);
+  return <div className="row"><Checkbox checked={on} onChange={setOn} label="Always remember" /><Checkbox checked={plain} onChange={setPlain} label="Unchecked" /><Checkbox checked={false} onChange={() => {}} label="Unavailable" disabled /></div>;
 }
 
 function TabsDemo() {
