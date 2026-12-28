@@ -58,7 +58,7 @@ export interface FileRowProps {
   isDir?: boolean;
   expanded?: boolean;
   onToggle?: () => void;
-  /** Nesting level; shifts the name to the right by 18 px per level. */
+  /** Nesting level; shifts the toggle, icon and name to the right by 18 px per level. */
   depth?: number;
   size?: ReactNode;
   files?: ReactNode;
@@ -74,13 +74,13 @@ export function FileRow({
   size, files, modifiedAt, badges, actions, readOnly = false,
 }: FileRowProps) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: COLUMNS, gap: 8, alignItems: "center", padding: "6px 12px", borderTop: "1px solid var(--border)" }}>
+    <div style={{ display: "grid", gridTemplateColumns: `${24 + depth * 18}px minmax(0,1fr) 84px 44px 180px 152px`, gap: 8, alignItems: "center", padding: "6px 12px", borderTop: "1px solid var(--border)" }}>
       <button className="iconbtn" style={{ width: 20, height: 20, padding: 0, color: "var(--muted)" }}
         aria-expanded={isDir ? expanded : undefined} aria-label={path ?? (typeof name === "string" ? name : undefined)}
         disabled={!isDir} onClick={onToggle}>
         {isDir ? (expanded ? "▾" : "▸") : ""}
       </button>
-      <span className="mono" style={{ paddingLeft: depth * 18, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }} title={path}>
+      <span className="mono" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }} title={path}>
         <Icon name={icon ?? (isDir ? "box" : "files")} size={14} /> {name} {badges}
       </span>
       <span className="small muted" style={{ textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{size}</span>
@@ -113,8 +113,7 @@ export function formatTreeDate(iso: string | undefined, lng: string): string {
   return new Intl.DateTimeFormat(lng, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 }
 
-/** The columns of a row: the toggle, the name, the size, the count, the date and the actions. */
-const COLUMNS = "24px minmax(0,1fr) 84px 44px 180px 152px";
+/** The fixed columns of a row after the toggle: the name, the size, the count, the date and the actions. */
 
 type Level = { items?: FileTreeItem[]; error?: unknown; loading?: boolean };
 

@@ -4,6 +4,12 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.52.0
+
+`FileRow` indents the toggle together with the icon and the name, so the chevron stays next to its folder icon at
+every nesting level instead of remaining in a fixed left column with a growing gap (FTR.NAB.CMN-0005 R28;
+FTR.NAB.PRJ-0001 R8).
+
 ## 1.51.0
 
 `Checkbox` is the kit's labelled checkbox with a custom-drawn box, keyboard focus and disabled state (FTR.NAB.CMN-0005 R3; FTR.NAB.PRJ-0001 R17): products no longer fall back to an unstyled native checkbox.
