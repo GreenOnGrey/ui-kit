@@ -4,6 +4,10 @@ Versions follow semver. A visible change of the look is at least a minor (FTR.NA
 Since `1.0.0` the contract of the kit — class names, tokens, props, icon names, keys of strings — changes only
 in a major.
 
+## 1.50.0
+
+`FileTree` keeps the rows already loaded while a `reloadKey` changes and the new level is loading, so deleting, uploading or refreshing files does not blank the list with a loader on every update (FTR.NAB.CMN-0005 R28; FTR.NAB.PRJ-0001 R9).
+
 ## 1.49.0
 
 `FileRow` gives the date column 180 px and the actions column 152 px so a long date and four action icons do not

@@ -125,24 +125,43 @@ export function FileTree({ root = "", load, actions, row, empty, error, reloadKe
   const [levels, setLevels] = useState<Map<string, Level>>(new Map());
   const [open, setOpen] = useState<Set<string>>(new Set());
   const generation = useRef(0);
+  const previousRoot = useRef(root);
   const loadRef = useRef(load);
   useEffect(() => { loadRef.current = load; }, [load]);
 
   const fetchLevel = useCallback(async (path: string) => {
     const g = generation.current;
-    setLevels((prev) => new Map(prev).set(path, { loading: true }));
+    setLevels((prev) => {
+      const old = prev.get(path);
+      const next = new Map(prev);
+      next.set(path, old?.items ? { items: old.items, loading: true } : { loading: true });
+      return next;
+    });
     try {
       const items = await loadRef.current(path);
       if (g === generation.current) setLevels((prev) => new Map(prev).set(path, { items }));
     } catch (e) {
-      if (g === generation.current) setLevels((prev) => new Map(prev).set(path, { error: e }));
+      if (g === generation.current) {
+        setLevels((prev) => {
+          const old = prev.get(path);
+          const next = new Map(prev);
+          next.set(path, old?.items ? { items: old.items, error: e } : { error: e });
+          return next;
+        });
+      }
     }
   }, []);
 
   useEffect(() => {
+    const sameRoot = previousRoot.current === root;
+    previousRoot.current = root;
     generation.current++;
-    setLevels(new Map());
     setOpen(new Set());
+    setLevels((prev) => {
+      if (!sameRoot) return new Map();
+      const rootLevel = prev.get(root);
+      return rootLevel?.items ? new Map([[root, rootLevel]]) : new Map();
+    });
     void fetchLevel(root);
   }, [root, reloadKey, fetchLevel]);
 
@@ -159,7 +178,7 @@ export function FileTree({ root = "", load, actions, row, empty, error, reloadKe
 
   const renderLevel = (path: string, depth: number): ReactNode => {
     const level = levels.get(path);
-    if (!level || level.loading) return <div className="emptypad"><Loading /></div>;
+    if (!level || (!level.items && level.loading)) return <div className="emptypad"><Loading /></div>;
     if (level.error) {
       return (
         <div className="emptypad">
