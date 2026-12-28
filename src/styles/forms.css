@@ -287,6 +287,56 @@ textarea.inp {
 .sw.on::after {
   left: 18px;
 }
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+.checkbox input {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.checkbox input::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) scale(0);
+}
+.checkbox input:checked {
+  background: var(--violet);
+  border-color: var(--violet);
+}
+.checkbox input:checked::after {
+  transform: rotate(-45deg) scale(1);
+}
+.checkbox input:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.checkbox input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.checkbox.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
 /* A row of controls (FTR.NAB.CMN-0005 design §1, decision 33): the search, a field, a selection, a button and a
    segment in it are one height. The product puts one class on the container; the elements are not aligned by hand. */

@@ -11,5 +11,5 @@ export { Chart, type ChartSeries } from "./components/Chart";
 export { DatavizChart, KpiCard, DashboardGrid, type DatavizChartProps, type DatavizData, type DatavizSpec, type DatavizType, type DatavizSeries, type DatavizPoint, type CandlestickPoint, type DashboardGridItem, type DashboardGridProps } from "./components/Dataviz";
 export { Combobox, type ComboItem } from "./components/Combobox";
 export { FileTree, FileRow, formatBytes, formatTreeDate, type FileTreeItem, type FileTreeProps, type FileTreeRowState, type FileRowProps } from "./components/FileTree";
-export { Modal, SidePanel, ToastProvider, useToast, Avatar, Switch, Empty, Loading, useOutside, type ToastSpec } from "./components/ui";
+export { Modal, SidePanel, ToastProvider, useToast, Avatar, Switch, Checkbox, Empty, Loading, useOutside, type ToastSpec } from "./components/ui";
 export { UIKIT_NS } from "./i18n";
