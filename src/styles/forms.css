@@ -287,6 +287,7 @@ textarea.inp {
 .sw.on::after {
   left: 18px;
 }
+/* FTR.NAB.CMN-0005 R3, qa CMP-19: the checkbox component. */
 .checkbox {
   display: inline-flex;
   align-items: center;
@@ -334,7 +335,7 @@ textarea.inp {
   cursor: not-allowed;
 }
 .checkbox.disabled {
-  opacity: 0.6;
+  color: var(--muted);
   cursor: not-allowed;
 }
 

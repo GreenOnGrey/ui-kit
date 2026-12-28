@@ -431,7 +431,8 @@ function SwitchDemo() {
 
 function CheckboxDemo() {
   const [on, setOn] = useState(true);
-  return <div className="row"><Checkbox checked={on} onChange={setOn} label="Always remember" /><Checkbox checked={false} onChange={() => {}} label="Unavailable" disabled /></div>;
+  const [plain, setPlain] = useState(false);
+  return <div className="row"><Checkbox checked={on} onChange={setOn} label="Always remember" /><Checkbox checked={plain} onChange={setPlain} label="Unchecked" /><Checkbox checked={false} onChange={() => {}} label="Unavailable" disabled /></div>;
 }
 
 function TabsDemo() {

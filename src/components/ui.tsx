@@ -166,7 +166,8 @@ export function Switch({ on, onChange, label, disabled }: { on: boolean; onChang
   );
 }
 
-/** A labelled checkbox: the native input keeps keyboard and form behaviour, the kit draws the box. */
+/** A labelled checkbox: the native input keeps keyboard and form behaviour, the kit draws the box
+ *  (FTR.NAB.CMN-0005 R3, qa CMP-19). */
 export function Checkbox({ checked, onChange, label, disabled, id }: {
   checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; disabled?: boolean; id?: string;
 }) {
